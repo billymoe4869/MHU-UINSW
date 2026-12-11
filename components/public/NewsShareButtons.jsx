@@ -118,7 +118,7 @@ export default function NewsShareButtons({ title }) {
         </button>
         <button
           type="button"
-          onClick={copyPageUrl}
+          onClick={() => copyPageUrl()}
           className="inline-flex min-h-11 items-center rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-sky-800 hover:text-sky-900 active:translate-y-0"
         >
           Salin tautan
