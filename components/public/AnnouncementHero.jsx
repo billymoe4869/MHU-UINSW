@@ -6,19 +6,20 @@ export default async function AnnouncementHero() {
   const announcement = await getLatestAnnouncement();
 
   return (
-    <div className="max-w-7xl mx-auto p-4 mt-12 mb-6">
-      <div className="flex items-center my-4 justify-between mb-6 mx-4">
-        <h2 className="text-xl md:text-2xl font-bold text-stone-800">
-          Pengumuman Terbaru
+    <section
+      className="home-announcements"
+      aria-labelledby="home-announcements-title"
+    >
+      <div className="home-section-heading">
+        <h2 id="home-announcements-title" className="home-section__title">
+          Pengumuman terbaru
         </h2>
-        <Link
-          href="/pengumuman"
-          className="text-xs md:text-sm text-[#C8922B] hover:underline"
-        >
-          Selengkapnya→
+        <Link href="/pengumuman" className="home-section__link">
+          Arsip pengumuman
+          <span aria-hidden="true">→</span>
         </Link>
       </div>
-      <AnnouncementList data={announcement} />
-    </div>
+      <AnnouncementList data={announcement} variant="home" />
+    </section>
   );
 }

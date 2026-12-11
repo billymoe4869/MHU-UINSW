@@ -3,6 +3,7 @@ import { getNewsBySlug, getLatestNews } from "@/lib/service/news";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import NewsShareButtons from "@/components/public/NewsShareButtons";
 
 export default async function page({ params }) {
   const { slug } = await params;
@@ -19,60 +20,100 @@ export default async function page({ params }) {
       })
     : null;
 
+  const relatedNews = recentNews.filter((item) => item.id !== news.id);
+
   return (
-    <section className="max-w-7xl grid mt-8 grid-cols-1 md:grid-cols-[1fr_360px] mx-auto">
-      <article className="max-w-4xl p-6 mb-16 bg-stone-100">
-        <Link
-          href="/berita"
-          className="inline-block text-sm text-stone-500 hover:text-[#C8922B] mb-6"
-        >
-          ← Kembali ke Berita
-        </Link>
+      <section className="w-full bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-8 sm:px-6 md:py-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14 lg:px-8">
+          <article className="min-w-0">
+            <Link
+              href="/berita"
+              className="mb-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-sky-900 transition hover:text-sky-700"
+            >
+              <span aria-hidden="true">←</span>
+              Kembali ke berita
+            </Link>
 
-        <h1 className="text-3xl md:text-4xl font-bold text-stone-800 mb-3">
-          {news.title}
-        </h1>
+            <header className="mb-7">
+              <p className="mb-3 text-sm font-semibold text-sky-800">
+                Berita MHU
+              </p>
+              <h1 className="text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                {news.title}
+              </h1>
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                {formattedDate && (
+                  <time dateTime={news.publishedAt.toISOString()}>
+                    {formattedDate}
+                  </time>
+                )}
+                {news.author?.name && (
+                  <>
+                    {formattedDate && <span aria-hidden="true">·</span>}
+                    <span>{news.author.name}</span>
+                  </>
+                )}
+              </div>
+            </header>
 
-        {formattedDate && (
-          <p className="text-sm text-stone-500 mb-6">
-            {formattedDate},{" "}
-            {news.author && <span> Oleh {news.author.name}</span>}
-          </p>
-        )}
+            {news.thumbnailUrl && (
+              <div className="relative mb-8 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-sky-50">
+                <Image
+                  src={news.thumbnailUrl}
+                  alt={`Foto untuk berita ${news.title}`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 800px"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            )}
 
-        {news.thumbnailUrl && (
-          <div className="relative w-full h-64 md:h-96 rounded-lg overflow-hidden mb-8">
-            <Image
-              src={news.thumbnailUrl}
-              alt={news.title}
-              fill
-              loading="eager"
-              sizes="(max-width: 768px) 100vw, 768px"
-              className="object-cover"
-              priority
-            />
-          </div>
-        )}
+            <div className="whitespace-pre-line text-base leading-8 text-slate-700 md:text-lg md:leading-9">
+              {news.content}
+            </div>
 
-        <div className="prose prose-stone max-w-none whitespace-pre-line text-stone-700 leading-relaxed">
-          {news.content}
+            <NewsShareButtons title={news.title} />
+          </article>
+
+          <aside className="h-fit border-t border-sky-100 pt-7 lg:border-t-0 lg:pt-0">
+            <p className="mb-2 text-sm font-semibold text-sky-800">
+              Kabar terbaru
+            </p>
+            <h2 className="mb-5 text-2xl font-bold tracking-tight text-slate-900">
+              Berita lainnya
+            </h2>
+            <div className="flex flex-col divide-y divide-sky-100">
+              {relatedNews.length > 0 ? (
+                relatedNews.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/berita/${item.slug}`}
+                    className="group py-4 text-base font-semibold leading-snug text-slate-800 transition hover:text-sky-800"
+                  >
+                    {item.title}
+                    <span
+                      aria-hidden="true"
+                      className="ml-2 inline-block transition-transform group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
+                  </Link>
+                ))
+              ) : (
+                <p className="py-4 text-sm leading-6 text-slate-600">
+                  Belum ada berita lain untuk ditampilkan.
+                </p>
+              )}
+            </div>
+            <Link
+              href="/berita"
+              className="mt-5 inline-flex min-h-11 items-center font-semibold text-sky-900 underline decoration-sky-300 underline-offset-4 transition hover:text-sky-700"
+            >
+              Lihat semua berita
+            </Link>
+          </aside>
         </div>
-      </article>
-      {/* sidebar */}
-      <aside className="p-4 flex flex-col gap-4 bg-stone-200 md:rounded-sm ml-2 md:border-l border-stone-300 mb-16 md:w-auto w-90 border-t">
-        <span className="text-2xl font-semibold mb-6 border-b border-stone-500 py-4 md:text-left text-center">
-          Berita Terbaru Lainnya
-        </span>
-        {recentNews.map((item) => (
-          <Link
-            key={item.id}
-            href={`/berita/${item.slug}`}
-            className="text-lg/tight line-clamp-2 hover:underline border-b border-stone-300 py-2 md:text-left text-center"
-          >
-            {item.title}
-          </Link>
-        ))}
-      </aside>
     </section>
   );
 }

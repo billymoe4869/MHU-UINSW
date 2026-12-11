@@ -19,20 +19,24 @@ export default function NewsCard({
     : null;
 
   return (
-    <article className="group flex flex-col bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden">
-      <Link href={`/berita/${slug}`} className="relative w-full h-48">
+    <article className="home-news-card group">
+      <Link
+        href={`/berita/${slug}`}
+        className="home-news-card__image"
+        aria-label={`Baca berita: ${title}`}
+      >
         {thumbnailUrl ? (
           <Image
             src={thumbnailUrl}
             alt={`thumbnail untuk ${title}`}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw (max-width: 1200px) 50vw, 33vw"
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         ) : (
-          <div className="flex items-center justify-center w-full h-full text-stone-400">
+          <div className="home-news-card__placeholder" aria-hidden="true">
             <svg
-              className="w-12 h-12 opacity-20"
+              className="size-12 opacity-40"
               fill="currentColor"
               viewBox="0 0 24 24"
             >
@@ -41,23 +45,23 @@ export default function NewsCard({
           </div>
         )}
       </Link>
-      <div className="flex flex-col p-5 md:p-6">
-        <div className="flex flex-col gap-3">
+      <div className="home-news-card__body">
+        <div>
           {formattedDate && (
-            <p className="text-xs text-[#C8922B] font-medium mb-2">
+            <p className="home-card-meta">
               {formattedDate}
             </p>
           )}
-          <h3 className="font-semibold text-stone-800 line-clamp-2 group-hover:text-[#C8922B] transition">
+          <h3 className="home-card-title line-clamp-2">
             {title}
           </h3>
         </div>
         <Link
           href={`/berita/${slug}`}
-          className="flex gap-3 items-center bg-stone-500 text-stone-50 p-2 rounded-lg mt-4 w-fit self-end hover:bg-stone-600"
+          className="home-card-link"
         >
-          <span>Baca Selengkapnya</span>
-          <GoArrowRight className="size-4"/>
+          <span>Baca berita</span>
+          <GoArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
     </article>

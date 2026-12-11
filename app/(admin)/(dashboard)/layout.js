@@ -1,12 +1,14 @@
 import Sidebar from "@/components/admin/Sidebar";
+import AdminNotificationHost from "@/components/admin/AdminNotificationHost";
 
 export default function LayoutDashboard({ children }) {
   return (
-    <div className="grid md:grid-cols-5 min-h-dvh">
-      <div className="md:col-span-1">
-        <Sidebar />
-      </div>
-      <main className="md:col-span-4 col-span-5 md:p-6">{children}</main>
+    <div className="min-h-dvh bg-[#EFF6FF] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+      <Sidebar />
+      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {children}
+      </main>
+      <AdminNotificationHost />
     </div>
   );
 }

@@ -1,24 +1,40 @@
 import NewsCard from "./card/NewsCard";
+import Link from "next/link";
 import { getLatestNews } from "@/lib/service/news";
 
 export default async function NewsHero() {
   const berita = await getLatestNews();
   return (
-    <section>
-      <h1 className="text-center md:text-2xl lg:text-3xl text-xl font-semibold mb-4">Berita Terbaru</h1>
-      <div className="max-w-7xl grid lg:grid-cols-3 md:grid-cols-2 mx-auto p-4 gap-4 grid-cols-1">
-        {berita.map((data) => {
-          return (
-            <NewsCard
-              key={data.id}
-              title={data.title}
-              slug={data.slug}
-              thumbnailUrl={data.thumbnailUrl}
-              publishedAt={data.publishedAt}
-              content={data.content}
-            />
-          );
-        })}
+    <section className="home-news" aria-labelledby="home-news-title">
+      <div className="home-section__inner">
+        <div className="home-section-heading">
+          <div>
+            <p className="home-section__eyebrow">Kabar terbaru</p>
+            <h2 id="home-news-title" className="home-section__title">
+              Berita dari MHU
+            </h2>
+          </div>
+          <Link href="/berita" className="home-section__link">
+            Lihat semua berita
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        {berita.length > 0 ? (
+          <div className="home-news__grid">
+            {berita.map((data) => (
+              <NewsCard
+                key={data.id}
+                title={data.title}
+                slug={data.slug}
+                thumbnailUrl={data.thumbnailUrl}
+                publishedAt={data.publishedAt}
+                content={data.content}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="home-empty-state">Belum ada berita untuk ditampilkan.</p>
+        )}
       </div>
     </section>
   );

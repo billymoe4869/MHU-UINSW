@@ -1,5 +1,13 @@
 "use client";
 
+import AdminFormShell, {
+  adminFieldGroupClassName,
+  adminFileInputClassName,
+  adminFileLabelClassName,
+  adminInputClassName,
+  adminLabelClassName,
+  adminTextareaClassName,
+} from "./AdminFormShell";
 import Image from "next/image";
 import { createEventActions, updateEventActions } from "@/lib/actions/event";
 import { useState } from "react";
@@ -7,31 +15,27 @@ import SubmitButton from "../SubmitButton";
 
 export default function EventForm({ event = null }) {
   const isEdit = !!event;
-  const [title, setTitle] = useState(event?.title || "");
   const [preview, setPreview] = useState(event?.imageUrl || null);
   const [fileError, setFileError] = useState("");
 
-  const handleTitleChange = (e) => {
-    setTitle(e.target.value);
-  };
-
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    setFileError("");
+    const file = e.target.files?.[0];
+    if (!file) return;
 
+    setFileError("");
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
 
     if (!allowedTypes.includes(file.type)) {
-      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WebP");
+      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WebP.");
       e.target.value = "";
-      setPreview(null);
+      setPreview(event?.imageUrl || null);
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      setFileError("Ukuran file maksimal 2 MB");
+      setFileError("Ukuran file maksimal 2 MB.");
       e.target.value = "";
-      setPreview(null);
+      setPreview(event?.imageUrl || null);
       return;
     }
 
@@ -39,49 +43,36 @@ export default function EventForm({ event = null }) {
   };
 
   return (
-    <section className="p-6 mt-8">
-      <h1 className="font-bold text-2xl mb-4">
-        {isEdit ? "Form Edit Event" : "Form Pengisian Konten Event"}
-      </h1>
-      <p className="italic mb-6 text-stone-700">
-        {isEdit
-          ? "silahkan edit data event disini!"
-          : "silakan isi data event disini!"}
-      </p>
-      <div className="bg-stone-100 p-6 shadow-sm">
-        <h2 className="text-xl font-semibold mb-4">Form Event</h2>
-        <form action={isEdit ? updateEventActions : createEventActions}>
-          {isEdit && <input type="hidden" name="id" value={event.id} />}
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="title" className="text-gray-500">
-              Judul Kegiatan
+    <AdminFormShell
+      title={isEdit ? "Edit kegiatan" : "Tambah kegiatan"}
+      description="Atur informasi, jadwal, dan publikasi kegiatan."
+      backHref="/dashboard/kegiatan"
+      backLabel="Kembali ke daftar kegiatan"
+    >
+      <form
+        action={isEdit ? updateEventActions : createEventActions}
+        className="space-y-6"
+      >
+        {isEdit && <input type="hidden" name="id" value={event.id} />}
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+            <label htmlFor="title" className={adminLabelClassName}>
+              Nama kegiatan
             </label>
             <input
               id="title"
               name="title"
               type="text"
-              value={title}
-              onChange={handleTitleChange}
+              defaultValue={event?.title || ""}
               required
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={adminInputClassName}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="description" className="text-gray-500">
-              Deskrpsi Kegiatan
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              rows={6}
-              defaultValue={event?.description || ""}
-              required
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
-            />
-          </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="eventDate" className="text-gray-500">
-              Tanggal Kegiatan
+
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="eventDate" className={adminLabelClassName}>
+              Tanggal dan waktu
             </label>
             <input
               type="datetime-local"
@@ -93,11 +84,12 @@ export default function EventForm({ event = null }) {
                   : ""
               }
               required
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={adminInputClassName}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="location" className="text-gray-500">
+
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="location" className={adminLabelClassName}>
               Lokasi
             </label>
             <input
@@ -105,58 +97,85 @@ export default function EventForm({ event = null }) {
               id="location"
               name="location"
               defaultValue={event?.location || ""}
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={adminInputClassName}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
+
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+            <label htmlFor="description" className={adminLabelClassName}>
+              Deskripsi kegiatan
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              rows={6}
+              defaultValue={event?.description || ""}
+              required
+              className={`${adminTextareaClassName} min-h-40`}
+            />
+          </div>
+
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+            <span className={adminLabelClassName}>Gambar kegiatan</span>
             <input
               type="file"
               id="image"
               name="image"
-              className="hidden"
+              className={adminFileInputClassName}
               onChange={handleFileChange}
               accept="image/jpeg, image/png, image/webp, image/jpg"
+              aria-describedby={`event-image-help${fileError ? " event-image-error" : ""}`}
+              aria-invalid={fileError ? true : undefined}
             />
-            {fileError && (
-              <p className="text-red-500 text-sm mt-1">{fileError}</p>
-            )}
-
-            <label
-              htmlFor="image"
-              className="cursor-pointer px-4 py-2 border border-dashed border-stone-400 rounded-sm text-stone-500 hover:border-stone-600"
-            >
-              Klik untuk pilih gambar
+            <label htmlFor="image" className={adminFileLabelClassName}>
+              {preview ? "Pilih gambar lain" : "Pilih gambar"}
             </label>
-            <p className="mb-1 mt-3">Preview :</p>
+            <p id="event-image-help" className="text-sm text-slate-600">
+              JPG, PNG, atau WebP. Ukuran maksimal 2 MB.
+            </p>
+            {fileError && (
+              <p
+                id="event-image-error"
+                role="alert"
+                className="text-sm font-medium text-red-700"
+              >
+                {fileError}
+              </p>
+            )}
             {preview && (
               <Image
                 src={preview}
-                alt="preview"
-                width={250}
-                height={160}
-                className="mt-2 h-40 object-cover"
+                alt="Pratinjau gambar kegiatan"
+                width={480}
+                height={320}
+                className="mt-2 aspect-[3/2] w-full max-w-sm rounded-xl border border-slate-200 object-cover"
               />
             )}
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="status" className="text-gray-500">
-              Status
+
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="status" className={adminLabelClassName}>
+              Status publikasi
             </label>
             <select
               id="status"
               name="status"
               defaultValue={event?.status || "DRAFT"}
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={adminInputClassName}
             >
-              <option value="DRAFT">Draft</option>
-              <option value="PUBLISHED">Publish</option>
+              <option value="DRAFT">Draf</option>
+              <option value="PUBLISHED">Terbit</option>
             </select>
           </div>
-          <div className="text-center mt-4">
-            <SubmitButton disabled={!!fileError} />
-          </div>
-        </form>
-      </div>
-    </section>
+        </div>
+
+        <div className="flex justify-end border-t border-slate-200 pt-5">
+          <SubmitButton
+            disabled={!!fileError}
+            label={isEdit ? "Simpan perubahan" : "Simpan kegiatan"}
+          />
+        </div>
+      </form>
+    </AdminFormShell>
   );
 }

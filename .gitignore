@@ -42,3 +42,10 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+
+# AI skills and local skill state
+/.agents/skills/
+/.github/prompts/
+/.taste-skill/
+/skills-lock.json
+/uxui-principles/

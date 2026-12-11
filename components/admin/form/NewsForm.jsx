@@ -1,5 +1,13 @@
 "use client";
 
+import AdminFormShell, {
+  adminFieldGroupClassName,
+  adminFileInputClassName,
+  adminFileLabelClassName,
+  adminInputClassName,
+  adminLabelClassName,
+  adminTextareaClassName,
+} from "./AdminFormShell";
 import { createNewsActions, updateNewsActions } from "@/lib/actions/news";
 import Image from "next/image";
 import { useState } from "react";
@@ -9,7 +17,8 @@ export default function NewsForm({ berita = null }) {
   const isEdit = !!berita;
   const [title, setTitle] = useState(berita?.title || "");
   const [slug, setSlug] = useState(berita?.slug || "");
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = useState(berita?.thumbnailUrl || null);
+  const [fileError, setFileError] = useState("");
 
   const handleTitleChange = (e) => {
     setTitle(e.target.value);
@@ -23,36 +32,37 @@ export default function NewsForm({ berita = null }) {
   };
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    if (!file) return;
+
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
     if (!allowedTypes.includes(file.type)) {
-      alert("Format file tidak didukung. Gunakan JPG, PNG, atau WebP");
+      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WebP.");
       e.target.value = "";
       return;
     }
 
-    if (file) {
-      setPreview(URL.createObjectURL(file));
-    }
+    setFileError("");
+    setPreview(URL.createObjectURL(file));
   };
 
   return (
-    <section className="p-6 mt-8">
-      <h1 className="font-bold text-2xl mb-4">
-        {isEdit ? "Form Edit Berita" : "Form pengisian Konten Berita"}
-      </h1>
-      <p className="italic mb-6 text-stone-700">
-        {isEdit
-          ? "silahkan edit data berita disini!"
-          : "silakan isi data berita disini!"}
-      </p>
-      <div className="bg-stone-100 p-6 shadow-sm">
-        <h2 className="text-xl font-semibold mb-4">Form Berita</h2>
-        <form action={isEdit ? updateNewsActions : createNewsActions}>
-          {isEdit && <input type="hidden" name="id" value={berita.id} />}
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="title" className="text-gray-500">
-              Judul Berita
+    <AdminFormShell
+      title={isEdit ? "Edit berita" : "Tambah berita"}
+      description="Lengkapi judul, isi, dan status publikasi berita."
+      backHref="/dashboard/berita"
+      backLabel="Kembali ke daftar berita"
+    >
+      <form
+        action={isEdit ? updateNewsActions : createNewsActions}
+        className="space-y-6"
+      >
+        {isEdit && <input type="hidden" name="id" value={berita.id} />}
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="title" className={adminLabelClassName}>
+              Judul berita
             </label>
             <input
               id="title"
@@ -61,11 +71,11 @@ export default function NewsForm({ berita = null }) {
               value={title}
               onChange={handleTitleChange}
               required
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={adminInputClassName}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="slug" className="text-gray-500">
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="slug" className={adminLabelClassName}>
               Slug
             </label>
             <input
@@ -74,12 +84,17 @@ export default function NewsForm({ berita = null }) {
               type="text"
               value={slug}
               readOnly
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              aria-describedby="news-slug-help"
+              className={`${adminInputClassName} bg-slate-50 text-slate-600`}
             />
+            <p id="news-slug-help" className="text-sm text-slate-600">
+              Slug dibuat otomatis dari judul berita.
+            </p>
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="content" className="text-gray-500">
-              Isi Berita
+
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+            <label htmlFor="content" className={adminLabelClassName}>
+              Isi berita
             </label>
             <textarea
               id="content"
@@ -87,55 +102,71 @@ export default function NewsForm({ berita = null }) {
               rows={8}
               defaultValue={berita?.content || ""}
               required
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={`${adminTextareaClassName} min-h-48`}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
+
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+            <span className={adminLabelClassName}>Gambar berita</span>
             <input
               type="file"
               id="thumbnail"
               name="thumbnail"
-              className="hidden"
+              className={adminFileInputClassName}
               onChange={handleFileChange}
               accept="image/jpeg, image/png, image/webp, image/jpg"
+              aria-describedby={`thumbnail-help${fileError ? " thumbnail-error" : ""}`}
+              aria-invalid={fileError ? true : undefined}
             />
-
-            <label
-              htmlFor="thumbnail"
-              className="cursor-pointer px-4 py-2 border border-dashed border-stone-400 rounded-sm text-stone-500 hover:border-stone-600"
-            >
-              Klik untuk pilih gambar
+            <label htmlFor="thumbnail" className={adminFileLabelClassName}>
+              {preview ? "Pilih gambar lain" : "Pilih gambar"}
             </label>
-            <p className="mb-1 mt-3">Preview :</p>
+            <p id="thumbnail-help" className="text-sm text-slate-600">
+              Format JPG, PNG, atau WebP.
+            </p>
+            {fileError && (
+              <p
+                id="thumbnail-error"
+                role="alert"
+                className="text-sm font-medium text-red-700"
+              >
+                {fileError}
+              </p>
+            )}
             {preview && (
               <Image
                 src={preview}
-                alt="preview"
-                width={250}
-                height={160}
-                className="mt-2 h-40 object-cover"
+                alt="Pratinjau gambar berita"
+                width={480}
+                height={320}
+                className="mt-2 aspect-[3/2] w-full max-w-sm rounded-xl border border-slate-200 object-cover"
               />
             )}
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="status" className="text-gray-500">
-              Status
+
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="status" className={adminLabelClassName}>
+              Status publikasi
             </label>
             <select
               id="status"
               name="status"
               defaultValue={berita?.status || "DRAFT"}
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={adminInputClassName}
             >
-              <option value="DRAFT">Draft</option>
-              <option value="PUBLISHED">Publish</option>
+              <option value="DRAFT">Draf</option>
+              <option value="PUBLISHED">Terbit</option>
             </select>
           </div>
-          <div className="text-center mt-4">
-            <SubmitButton />
-          </div>
-        </form>
-      </div>
-    </section>
+        </div>
+
+        <div className="flex justify-end border-t border-slate-200 pt-5">
+          <SubmitButton
+            disabled={!!fileError}
+            label={isEdit ? "Simpan perubahan" : "Simpan berita"}
+          />
+        </div>
+      </form>
+    </AdminFormShell>
   );
 }

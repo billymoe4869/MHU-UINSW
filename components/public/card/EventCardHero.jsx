@@ -7,20 +7,21 @@ export default function EventCardHome({ event }) {
 
   return (
     <Link
-      href={`/kegiatan/${event.id}`}
-      className="flex gap-4 items-start p-3 rounded-lg hover:bg-stone-200 transition group"
+      href={`/kegiatan/${event.slug || event.id}`}
+      className="home-event-card group"
     >
-      <div className="shrink-0 w-16 h-16 bg-[#1A1A1A] rounded-lg flex flex-col items-center justify-center text-white">
-        <span className="text-xl font-bold leading-none">{day}</span>
-        <span className="text-xs uppercase text-[#C8922B] mt-1">{month}</span>
-      </div>
+      <time
+        dateTime={date.toISOString().slice(0, 10)}
+        className="home-event-card__date"
+      >
+        <span>{day}</span>
+        <span>{month}</span>
+      </time>
 
-      <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-stone-800 line-clamp-2 group-hover:text-[#C8922B] transition">
-          {event.title}
-        </h3>
+      <div className="home-event-card__content">
+        <h3 className="home-card-title">{event.title}</h3>
         {event.location && (
-          <p className="text-xs text-stone-400 mt-1 line-clamp-1">
+          <p className="home-card-meta line-clamp-1">
             {event.location}
           </p>
         )}

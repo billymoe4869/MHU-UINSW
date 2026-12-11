@@ -68,7 +68,7 @@ export default async function DetailProduk({ params }) {
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-auto flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg transition font-medium p-4"
+            className="cta-button mt-auto flex min-h-12 items-center justify-center gap-2 rounded-lg p-4 py-3 font-semibold"
           >
             <FaWhatsapp className="size-5" />
             <span>Hubungi via WhatsApp</span>

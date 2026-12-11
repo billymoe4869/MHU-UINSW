@@ -1,99 +1,160 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { GoArrowRight } from "react-icons/go";
+import { useEffect, useState } from "react";
+
+const slides = [
+  "/hero/12.png",
+  "/hero/foto_5.jpeg",
+  "/hero/foto_6.jpeg",
+];
 
 export default function HeroSection() {
-  const slides = [
-    { image: "/hero/foto_5.jpeg" },
-    { image: "/hero/foto_6.jpeg" },
-  ];
-
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const currentSlide = slides[currentIndex];
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % slides.length);
-    }, 6000);
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let intervalId;
 
-    return () => clearInterval(interval);
-  }, [slides.length]);
+    const updateInterval = () => {
+      if (intervalId) window.clearInterval(intervalId);
+      if (isPaused || mediaQuery.matches) return;
 
-  function goToNext() {
-    setCurrentIndex((prev) => (prev + 1) % slides.length);
+      intervalId = window.setInterval(() => {
+        setCurrentIndex((index) => (index + 1) % slides.length);
+      }, 6500);
+    };
+
+    updateInterval();
+    mediaQuery.addEventListener("change", updateInterval);
+
+    return () => {
+      if (intervalId) window.clearInterval(intervalId);
+      mediaQuery.removeEventListener("change", updateInterval);
+    };
+  }, [isPaused]);
+
+  function showPreviousSlide() {
+    setCurrentIndex((index) => (index - 1 + slides.length) % slides.length);
   }
 
-  function goToPrev() {
-    setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  function showNextSlide() {
+    setCurrentIndex((index) => (index + 1) % slides.length);
   }
 
-  function goToSlide(index) {
-    setCurrentIndex(index);
-  }
   return (
-    <section>
-      <div className="h-175 w-full relative overflow-hidden group">
+    <section className="home-hero" aria-labelledby="home-hero-title">
+      <div className="home-hero__background" aria-hidden="true">
         <Image
-          src={slides[currentIndex].image}
-          alt="slide-image"
+          key={currentSlide}
+          src={currentSlide}
+          alt=""
           fill
-          className="object-cover"
-          loading="eager"
+          priority={currentIndex === 0}
+          sizes="100vw"
+          className="home-hero__photo"
         />
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300">
-          {/* Tombol Panah Kiri */}
-          <button
-            onClick={goToPrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </button>
+        <div className="home-hero__shade" />
+      </div>
 
-          {/* Tombol Panah Kanan */}
-          <button
-            onClick={goToNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-
-          {/* Dots Navigasi */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-            {slides.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => goToSlide(index)}
-                className={`w-2.5 h-2.5 rounded-full transition ${
-                  index === currentIndex ? "bg-[#C8922B] w-6" : "bg-white/60"
-                }`}
-              />
-            ))}
+      <div className="home-hero__inner">
+        <div className="home-hero__copy">
+          <p className="home-hero__eyebrow">
+            <span aria-hidden="true" />
+            HMPS MHU · UIN Syekh Wasil Kediri
+          </p>
+          <h1 id="home-hero-title" className="home-hero__title">
+            Manajemen <br /> Haji dan Umrah
+          </h1>
+          <p className="home-hero__lead">
+            Informasi program studi, kegiatan mahasiswa, pengumuman, dan kabar
+            terbaru dari HMPS MHU UINSW.
+          </p>
+          <div className="home-hero__actions">
+            <Link href="/profil" className="home-button">
+              Lihat profil program
+              <GoArrowRight aria-hidden="true" />
+            </Link>
+            <Link href="/berita" className="home-text-link">
+              Baca berita
+            </Link>
           </div>
         </div>
+      </div>
+
+      <div
+        className="home-hero__controls"
+        role="group"
+        aria-label="Kontrol foto latar"
+      >
+        <button
+          type="button"
+          className="home-hero__control"
+          onClick={showPreviousSlide}
+          aria-label="Tampilkan foto sebelumnya"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <path
+              d="m14.5 5-7 7 7 7"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.8"
+            />
+          </svg>
+        </button>
+        <span className="home-hero__counter" aria-hidden="true">
+          {String(currentIndex + 1).padStart(2, "0")} /{" "}
+          {String(slides.length).padStart(2, "0")}
+        </span>
+        <button
+          type="button"
+          className="home-hero__control"
+          onClick={showNextSlide}
+          aria-label="Tampilkan foto berikutnya"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <path
+              d="m9.5 5 7 7-7 7"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.8"
+            />
+          </svg>
+        </button>
+        <span className="home-hero__control-divider" aria-hidden="true" />
+        <button
+          type="button"
+          className="home-hero__control home-hero__autoplay"
+          onClick={() => setIsPaused((paused) => !paused)}
+          aria-label={isPaused ? "Lanjutkan pergantian foto" : "Jeda pergantian foto"}
+        >
+          {isPaused ? (
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path
+                d="m8 5 11 7-11 7V5Z"
+                fill="currentColor"
+                stroke="currentColor"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
+              />
+            </svg>
+          ) : (
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M8 5v14M16 5v14"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="2"
+              />
+            </svg>
+          )}
+        </button>
       </div>
     </section>
   );

@@ -3,116 +3,158 @@
 import Link from "next/link";
 import Navlink from "@/components/public/navbar/Navlink";
 import Logo from "../Logo";
-import { IoMenuSharp, IoCloseSharp } from "react-icons/io5";
-import { useState, useEffect } from "react";
+import { IoCloseSharp, IoMenuSharp } from "react-icons/io5";
+import { useEffect, useRef, useState } from "react";
+
+const menus = [
+  { label: "Beranda", href: "/" },
+  { label: "Profil", href: "/profil" },
+  { label: "Kepengurusan", href: "/kepengurusan" },
+  { label: "Berita", href: "/berita" },
+  { label: "Pengumuman", href: "/pengumuman" },
+  { label: "Kegiatan", href: "/kegiatan" },
+  { label: "Produk", href: "/produk" },
+];
 
 export default function Navbar({ children }) {
-  const menus = [
-    { label: "Beranda", href: "/" },
-    { label: "Profil", href: "/profil" },
-    { label: "Dosen", href: "/dosen" },
-    { label: "Berita", href: "/berita" },
-    { label: "Pengumuman", href: "/pengumuman" },
-    { label: "Kegiatan", href: "/kegiatan" },
-    { label: "Produk", href: "/produk" },
-  ];
   const [isOpen, setIsOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
 
-  const handleClick = () => {
-    setIsOpen(!isOpen);
-  };
-
-  // Mencegah scroll body saat sidebar terbuka 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
+    if (!isOpen || !dialogRef.current) return undefined;
+
+    const dialog = dialogRef.current;
+    const previousOverflow = document.body.style.overflow;
+    function closeOnEscape(event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setIsOpen(false);
     }
-    // Cleanup function
+
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    closeButtonRef.current?.focus();
+    window.addEventListener("keydown", closeOnEscape);
+
     return () => {
-      document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
+      if (dialog.open) dialog.close();
     };
   }, [isOpen]);
 
-  return (
-    <header className="w-full border-b sticky top-0 left-0 right-0 bg-(--color-header) text-(--color-background) z-40 h-auto shadow-sm">
-      <div className="wrapper border-b border-gray-500 max-w-7xl flex items-center justify-between mx-auto px-4 py-3">
-        {/* Logo Container */}
-        <div className="logo-container flex gap-2 w-auto justify-center items-center">
-          <Link href="/">
-            <Logo />
-          </Link>
-          <div className="teks-logo flex flex-col md:text-left text-center">
-            <span className="font-bold text-2xl leading-none">HMPS</span>
-            <div className="flex gap-1 mt-1">
-              <span className="text-sm font-medium">MHU</span>
-              <span className="text-sm font-medium">UINSW</span>
-            </div>
-          </div>
-        </div>
+  function closeMenu() {
+    setIsOpen(false);
+    menuButtonRef.current?.focus();
+  }
 
-        {/* Navigasi Desktop (Disembunyikan saat mobile) */}
-        <nav className="hidden md:flex md:items-center mr-6">
-          <ul className="flex flex-row space-x-8 items-center text-center">
-            {menus.map((m) => (
-              <Navlink key={m.href} href={m.href} label={m.label} />
+  return (
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--brand-blue-line)] bg-white/95 shadow-[0_6px_20px_rgba(7,57,95,0.06)] backdrop-blur-md">
+      <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          aria-label="HMPS MHU UINSW Kediri - Beranda"
+          className="flex min-w-0 shrink-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-blue)]"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-text)] [&_svg]:size-12">
+            <Logo />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-base font-bold leading-5 tracking-wide text-[var(--brand-blue-deep)] sm:text-lg">
+              HMPS MHU
+            </span>
+            <span className="mt-1 block truncate text-xs font-medium text-slate-600 sm:text-sm">
+              UIN Syekh Wasil Kediri
+            </span>
+          </span>
+        </Link>
+
+        <nav
+          aria-label="Navigasi utama"
+          className="hidden min-w-0 items-center gap-3 lg:flex"
+        >
+          <ul className="flex items-center gap-0.5 xl:gap-1">
+            {menus.map((menu) => (
+              <li key={menu.href}>
+                <Navlink href={menu.href} label={menu.label} />
+              </li>
             ))}
-            {children}
           </ul>
+          <div className="shrink-0">{children}</div>
         </nav>
 
-        {/* Tombol Hamburger (Mobile) */}
-        <div className="md:hidden block">
-          <IoMenuSharp
-            className="size-8 cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={handleClick}
-          />
-        </div>
+        <button
+          ref={menuButtonRef}
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label="Buka menu navigasi"
+          aria-expanded={isOpen}
+          aria-controls="public-mobile-navigation"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--brand-blue-line)] px-3 text-sm font-semibold text-[var(--brand-blue-deep)] transition-colors duration-200 hover:bg-[var(--brand-blue-pale)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] lg:hidden"
+        >
+          <IoMenuSharp className="size-5" aria-hidden="true" />
+          <span>Menu</span>
+        </button>
       </div>
 
-      {/* Overlay Background (Tampil saat sidebar terbuka) */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden transition-all duration-300"
-          onClick={handleClick}
-        ></div>
-      )}
-
-      {/* Mobile Sidebar */}
-      <nav
-        className={`fixed top-0 right-0 h-screen w-72 bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out md:hidden flex flex-col ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+      <dialog
+        ref={dialogRef}
+        id="public-mobile-navigation"
+        aria-labelledby="public-mobile-navigation-title"
+        onClose={() => setIsOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMenu();
+        }}
+        className="fixed inset-y-0 right-0 m-0 h-dvh w-[min(88vw,24rem)] max-w-none border-0 bg-white p-0 text-left text-slate-900 shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm"
       >
-        {/* Header Sidebar & Tombol Close */}
-        <div className="flex justify-between items-center px-6 py-5 border-b border-gray-100">
-          <span className="text-stone-800 font-bold text-xl">Menu</span>
-          <IoCloseSharp
-            className="size-8 cursor-pointer text-stone-600 hover:text-red-500 transition-colors"
-            onClick={handleClick}
-          />
-        </div>
-
-        {/* List Menu Sidebar - Rata Kiri */}
-        <ul className="flex flex-col px-6 py-4 space-y-1 overflow-y-auto w-full">
-          {menus.map((m) => (
-            <li
-              key={m.href}
-              className="w-full border-b border-gray-50 pb-3 pt-2"
+        <div className="flex h-full flex-col">
+          <div className="flex min-h-[76px] items-center justify-between border-b border-[var(--brand-blue-line)] px-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-blue)]">
+                HMPS MHU
+              </p>
+              <h2
+                id="public-mobile-navigation-title"
+                className="mt-1 text-lg font-semibold text-[var(--brand-blue-deep)]"
+              >
+                Navigasi
+              </h2>
+            </div>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={closeMenu}
+              aria-label="Tutup menu navigasi"
+              className="grid size-11 place-items-center rounded-lg text-slate-700 transition-colors duration-200 hover:bg-[var(--brand-blue-pale)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
             >
-              <div className="w-full text-left text-stone-800 font-medium">
-                <Navlink
-                  href={m.href}
-                  label={m.label}
-                  close={() => setIsOpen(false)}
-                />
-              </div>
-            </li>
-          ))}
-          <li className="w-full text-left text-stone-800 pt-4">{children}</li>
-        </ul>
-      </nav>
+              <IoCloseSharp className="size-6" aria-hidden="true" />
+            </button>
+          </div>
+
+          <nav
+            aria-label="Navigasi seluler"
+            className="flex-1 overflow-y-auto px-4 py-5"
+          >
+            <ul className="space-y-1">
+              {menus.map((menu) => (
+                <li key={menu.href}>
+                  <Navlink
+                    href={menu.href}
+                    label={menu.label}
+                    close={closeMenu}
+                  />
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="border-t border-[var(--brand-blue-line)] p-4">
+            {children}
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 }

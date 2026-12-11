@@ -18,13 +18,12 @@ enum ContentStatus {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  name          String
-  email         String   @unique
-  password      String
-  role          Role     @default(ADMIN)
+  id       String @id @default(cuid())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(ADMIN)
 
-  lecturers     Lecturer[]
   news          News[]
   announcements Announcement[]
   events        Event[]
@@ -34,127 +33,194 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
-model Lecturer{
-  id            String         @id @default(cuid())
-
-  name          String
-  nidn          String?        @unique
-
-  photoUrl      String?
-
-  position      String?
-  academicRank  String?
-  structuralPosition  String?
-  expertise     String?
-  education      String?
-
-
-  email         String?
-
-  authorId      String
-  author        User           @relation(fields: [authorId], references: [id])
-
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-
-}
-
 model News {
-  id            String         @id @default(cuid())
+  id String @id @default(cuid())
 
-  title         String
+  title String
 
-  slug          String         @unique
+  slug String @unique
 
-  content       String         @db.Text
+  content String @db.Text
 
-  thumbnailUrl  String?
+  thumbnailUrl String?
 
-  status        ContentStatus  @default(DRAFT)
+  status ContentStatus @default(DRAFT)
 
-  authorId      String
-  author        User           @relation(fields: [authorId], references: [id])
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
 
-  publishedAt   DateTime?
+  publishedAt DateTime?
 
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Announcement {
-  id            String         @id @default(cuid())
+  id String @id @default(cuid())
 
-  title         String
+  title String
 
-  content       String         @db.Text
+  content String @db.Text
 
-  status        ContentStatus  @default(DRAFT)
+  status ContentStatus @default(DRAFT)
 
-  authorId      String
-  author        User           @relation(fields: [authorId],references: [id])
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
 
-  publishedAt   DateTime?
+  publishedAt DateTime?
 
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-model Event{
-  id            String         @id @default(cuid())
+model Event {
+  id String @id @default(cuid())
 
-  title         String
+  title String
 
-  description   String         @db.Text
+  slug String @unique
 
-  status        ContentStatus  @default(DRAFT)
+  description String @db.Text
 
-  location      String?
+  status ContentStatus @default(DRAFT)
 
-  imageUrl      String?
+  location String?
 
-  eventDate     DateTime
+  imageUrl String?
 
-  authorId      String
-  author        User           @relation(fields: [authorId], references: [id])
+  eventDate DateTime
 
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-model Product{
-  id           String          @id @default(cuid())
-  name         String
-  slug         String          @unique
+model Product {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
 
-  description  String?
+  description String?
 
-  price        Int
+  price Int
 
-  imageUrl     String?
+  imageUrl String?
 
-  status      ContentStatus   @default(DRAFT)
+  status ContentStatus @default(DRAFT)
 
-  authorId     String
-  author       User           @relation(fields: [authorId], references: [id])
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
 
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model SiteSetting {
-  id                     Int       @id @default(1)
+  id Int @id @default(1)
 
-  profile                String    @db.Text
+  profile String @db.Text
 
-  vision                 String    @db.Text
+  vision String @db.Text
 
-  mission                String    @db.Text
+  mission String @db.Text
 
-  organizationImageUrl   String?
+  organizationImageUrl String?
 
-  contactEmail           String?
-  contactPhone           String?
-  address                String?
+  contactEmail String?
+  contactPhone String?
+  address      String?
 
-  updatedAt              DateTime  @updatedAt
+  updatedAt DateTime @updatedAt
+}
+
+model Pengurus {
+  id        String              @id @default(cuid())
+  nama      String
+  jabatan   String
+  divisi    String?
+  fotoUrl   String?
+  tingkat   Int                 @default(3)
+  urutan    Int                 @default(0)
+  deskripsi String?
+  penugasan PenugasanPengurus[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+model Divisi {
+  id            String              @id @default(cuid())
+  nama          String              @unique // Harus sama dengan teks kolom `divisi` pada Pengurus
+  slug          String              @unique // Contoh: "divisi-humas", di-generate otomatis dari `nama`
+  fotoUrl       String? // URL foto grup seluruh anggota divisi di bucket PENGURUS
+  deskripsi     String? // Opsional: keterangan singkat tugas divisi
+  urutan        Int                 @default(0) // Mengatur urutan kartu divisi di /profil
+  periodeDivisi DivisiPeriode[]
+  penugasan     PenugasanPengurus[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+}
+
+model PeriodeKepengurusan {
+  id            String              @id @default(cuid())
+  nama          String
+  slug          String              @unique
+  mulaiPada     DateTime            @db.Date
+  selesaiPada   DateTime            @db.Date
+  isActive      Boolean             @default(false)
+  urutan        Int                 @default(0)
+  penugasan     PenugasanPengurus[]
+  periodeDivisi DivisiPeriode[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([isActive, urutan])
+  @@index([mulaiPada, selesaiPada])
+}
+
+model DivisiPeriode {
+  id        String              @id @default(cuid())
+  periodeId String
+  periode   PeriodeKepengurusan @relation(fields: [periodeId], references: [id], onDelete: Cascade)
+  divisiId  String
+  divisi    Divisi              @relation(fields: [divisiId], references: [id], onDelete: Restrict)
+  nama      String
+  slug      String
+  fotoUrl   String?
+  deskripsi String?
+  urutan    Int                 @default(0)
+  penugasan PenugasanPengurus[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([periodeId, divisiId])
+  @@index([periodeId, urutan])
+  @@index([divisiId])
+}
+
+model PenugasanPengurus {
+  id              String              @id @default(cuid())
+  periodeId       String
+  periode         PeriodeKepengurusan @relation(fields: [periodeId], references: [id], onDelete: Cascade)
+  pengurusId      String
+  pengurus        Pengurus            @relation(fields: [pengurusId], references: [id], onDelete: Restrict)
+  nama            String
+  deskripsi       String?
+  divisiId        String?
+  divisi          Divisi?             @relation(fields: [divisiId], references: [id], onDelete: SetNull)
+  divisiPeriodeId String?
+  divisiPeriode   DivisiPeriode?      @relation(fields: [divisiPeriodeId], references: [id], onDelete: SetNull)
+  jabatan         String
+  divisiNama      String?
+  fotoUrl         String?
+  tingkat         Int                 @default(3)
+  urutan          Int                 @default(0)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([periodeId, tingkat, urutan])
+  @@index([pengurusId])
+  @@index([divisiId])
+  @@index([divisiPeriodeId])
 }

@@ -8,7 +8,7 @@ const Logo = () => {
     >
       <path
         d="M60 80 L150 35 L240 80 V200 L220 190 V95 L150 60 L80 95 V235 L60 245 Z"
-        fill="black"
+        fill="white"
       />
 
       <path
@@ -28,7 +28,7 @@ const Logo = () => {
 
       <path
         d="M60 245 L150 200 L240 245 V265 L150 220 L60 265 Z"
-        fill="black"
+        fill="white"
       />
 
       <path

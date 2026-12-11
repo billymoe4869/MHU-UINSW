@@ -1,5 +1,13 @@
 "use client";
 
+import AdminFormShell, {
+  adminFieldGroupClassName,
+  adminFileInputClassName,
+  adminFileLabelClassName,
+  adminInputClassName,
+  adminLabelClassName,
+  adminTextareaClassName,
+} from "./AdminFormShell";
 import Image from "next/image";
 import {
   createProductAction,
@@ -12,7 +20,8 @@ export default function ProductForm({ product = null }) {
   const isEdit = !!product;
   const [name, setName] = useState(product?.name || "");
   const [slug, setSlug] = useState(product?.slug || "");
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = useState(product?.imageUrl || null);
+  const [fileError, setFileError] = useState("");
 
   const handleNameChange = (e) => {
     setName(e.target.value);
@@ -26,36 +35,37 @@ export default function ProductForm({ product = null }) {
   };
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    if (!file) return;
+
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
     if (!allowedTypes.includes(file.type)) {
-      alert("Format file tidak didukung. Gunakan JPG, PNG, atau WebP");
+      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WebP.");
       e.target.value = "";
       return;
     }
 
-    if (file) {
-      setPreview(URL.createObjectURL(file));
-    }
+    setFileError("");
+    setPreview(URL.createObjectURL(file));
   };
 
   return (
-    <section className="p-6 mt-8">
-      <h1 className="font-bold text-2xl mb-4">
-        {isEdit ? "Form Edit Produk" : "Form pengisian Konten Produk"}
-      </h1>
-      <p className="italic mb-6 text-stone-700">
-        {isEdit
-          ? "silahkan edit data produk disini!"
-          : "silakan isi data produk disini!"}
-      </p>
-      <div className="bg-stone-100 p-6 shadow-sm">
-        <h2 className="text-xl font-semibold mb-4">Form Produk</h2>
-        <form action={isEdit ? updateProductAction : createProductAction}>
-          {isEdit && <input type="hidden" name="id" value={product.id} />}
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="name" className="text-gray-500">
-              Nama Produk
+    <AdminFormShell
+      title={isEdit ? "Edit produk" : "Tambah produk"}
+      description="Lengkapi nama, harga, deskripsi, dan status produk."
+      backHref="/dashboard/produk"
+      backLabel="Kembali ke daftar produk"
+    >
+      <form
+        action={isEdit ? updateProductAction : createProductAction}
+        className="space-y-6"
+      >
+        {isEdit && <input type="hidden" name="id" value={product.id} />}
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="name" className={adminLabelClassName}>
+              Nama produk
             </label>
             <input
               id="name"
@@ -64,11 +74,12 @@ export default function ProductForm({ product = null }) {
               value={name}
               onChange={handleNameChange}
               required
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={adminInputClassName}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="slug" className="text-gray-500">
+
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="slug" className={adminLabelClassName}>
               Slug
             </label>
             <input
@@ -77,12 +88,17 @@ export default function ProductForm({ product = null }) {
               type="text"
               value={slug}
               readOnly
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              aria-describedby="product-slug-help"
+              className={`${adminInputClassName} bg-slate-50 text-slate-600`}
             />
+            <p id="product-slug-help" className="text-sm text-slate-600">
+              Slug dibuat otomatis dari nama produk.
+            </p>
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="price" className="text-gray-500">
-              Harga
+
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="price" className={adminLabelClassName}>
+              Harga (rupiah)
             </label>
             <input
               id="price"
@@ -91,13 +107,29 @@ export default function ProductForm({ product = null }) {
               min="0"
               step="1000"
               defaultValue={product?.price || ""}
-              placeholder="contoh: 50000"
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              placeholder="Contoh: 50000"
+              className={adminInputClassName}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="description" className="text-gray-500">
-              deskripsi produk
+
+          <div className={adminFieldGroupClassName}>
+            <label htmlFor="status" className={adminLabelClassName}>
+              Status publikasi
+            </label>
+            <select
+              id="status"
+              name="status"
+              defaultValue={product?.status || "DRAFT"}
+              className={adminInputClassName}
+            >
+              <option value="DRAFT">Draf</option>
+              <option value="PUBLISHED">Terbit</option>
+            </select>
+          </div>
+
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+            <label htmlFor="description" className={adminLabelClassName}>
+              Deskripsi produk
             </label>
             <textarea
               id="description"
@@ -105,55 +137,56 @@ export default function ProductForm({ product = null }) {
               rows={8}
               defaultValue={product?.description || ""}
               required
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
+              className={`${adminTextareaClassName} min-h-48`}
             />
           </div>
-          <div className="flex flex-col gap-2 mb-6">
+
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+            <span className={adminLabelClassName}>Gambar produk</span>
             <input
               type="file"
               id="image"
               name="image"
-              className="hidden"
+              className={adminFileInputClassName}
               onChange={handleFileChange}
               accept="image/jpeg, image/png, image/webp, image/jpg"
+              aria-describedby={`product-image-help${fileError ? " product-image-error" : ""}`}
+              aria-invalid={fileError ? true : undefined}
             />
-
-            <label
-              htmlFor="image"
-              className="cursor-pointer px-4 py-2 border border-dashed border-stone-400 rounded-sm text-stone-500 hover:border-stone-600"
-            >
-              Klik untuk pilih gambar
+            <label htmlFor="image" className={adminFileLabelClassName}>
+              {preview ? "Pilih gambar lain" : "Pilih gambar"}
             </label>
-            <p className="mb-1 mt-3">Preview :</p>
+            <p id="product-image-help" className="text-sm text-slate-600">
+              Format JPG, PNG, atau WebP.
+            </p>
+            {fileError && (
+              <p
+                id="product-image-error"
+                role="alert"
+                className="text-sm font-medium text-red-700"
+              >
+                {fileError}
+              </p>
+            )}
             {preview && (
               <Image
                 src={preview}
-                alt="preview"
-                width={250}
-                height={160}
-                className="mt-2 h-40 object-cover"
+                alt="Pratinjau gambar produk"
+                width={480}
+                height={320}
+                className="mt-2 aspect-[3/2] w-full max-w-sm rounded-xl border border-slate-200 object-cover"
               />
             )}
           </div>
-          <div className="flex flex-col gap-2 mb-6">
-            <label htmlFor="status" className="text-gray-500">
-              Status
-            </label>
-            <select
-              id="status"
-              name="status"
-              defaultValue={product?.status || "DRAFT"}
-              className="w-full border border-stone-700 rounded-sm p-2 focus:outline-0"
-            >
-              <option value="DRAFT">Draft</option>
-              <option value="PUBLISHED">Publish</option>
-            </select>
-          </div>
-          <div className="text-center mt-4">
-            <SubmitButton />
-          </div>
-        </form>
-      </div>
-    </section>
+        </div>
+
+        <div className="flex justify-end border-t border-slate-200 pt-5">
+          <SubmitButton
+            disabled={!!fileError}
+            label={isEdit ? "Simpan perubahan" : "Simpan produk"}
+          />
+        </div>
+      </form>
+    </AdminFormShell>
   );
 }

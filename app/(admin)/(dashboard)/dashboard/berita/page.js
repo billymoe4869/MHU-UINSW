@@ -1,66 +1,62 @@
-import { getAllNewsAdmin } from "@/lib/service/news";
+import AdminDataTable from "@/components/admin/AdminDataTable";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminStatusBadge from "@/components/admin/AdminStatusBadge";
 import DeleteNewsBtn from "@/components/admin/button/DeleteNewsBtn";
+import { getAllNewsAdmin } from "@/lib/service/news";
 import Link from "next/link";
 import { MdEdit } from "react-icons/md";
-import { PiPlusBold } from "react-icons/pi";
+
+const columns = [
+  { key: "number", label: "No", className: "w-16", mobileHidden: true },
+  { key: "title", label: "Judul" },
+  { key: "status", label: "Status", className: "w-32" },
+  { key: "actions", label: "Aksi", className: "w-32 text-right" },
+];
 
 export default async function DaftarBerita() {
   const berita = await getAllNewsAdmin();
+  const rows = berita.map((item, index) => ({
+    id: item.id,
+    cells: {
+      number: index + 1,
+      title: (
+        <span className="block max-w-2xl break-words font-medium text-slate-900">
+          {item.title}
+        </span>
+      ),
+      status: <AdminStatusBadge status={item.status} />,
+      actions: (
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/dashboard/berita/${item.id}/edit`}
+            aria-label={`Edit berita: ${item.title}`}
+            title="Edit berita"
+            className="flex size-11 items-center justify-center rounded-lg text-blue-800 transition-colors duration-200 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
+          >
+            <MdEdit className="size-5" aria-hidden="true" />
+          </Link>
+          <DeleteNewsBtn id={item.id} label={`Hapus berita: ${item.title}`} />
+        </div>
+      ),
+    },
+  }));
+
   return (
-    <section className="bg-stone-200 p-6 rounded-xl shadow-sm mt-10">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Manajemen Berita</h1>
-        <Link
-          href="/dashboard/berita/tambah"
-          className="bg-stone-500 p-2 rounded-lg font-semibold flex items-center gap-2 hover:bg-stone-600"
-        >
-          <PiPlusBold />
-          <span>Tambah</span>
-        </Link>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="">
-            <tr className="bg-slate-50">
-              <th className="p-4">No</th>
-              <th className="p-4">Judul</th>
-              <th className="p-4">Status</th>
-              <th className="p-4">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {berita.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="text-center p-6 text-stone-400">
-                  Belum ada berita. Tambahkan Berita Pertama!
-                </td>
-              </tr>
-            ) : (
-              berita.map((item, index) => (
-                <tr key={item.id} className="hover:bg-slate-100">
-                  <td className="p-3">{index + 1}</td>
-                  <td className="p-3">{item.title}</td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-1 text-xs font-medium ${item.status === "PUBLISHED" ? "bg-green-100 text-green-700" : "bg-stone-100 text-stone-700"}`}
-                    >
-                      {item.status}
-                    </span>
-                  </td>
-                  <td className="p-3">
-                    <div className="flex items-center gap-3">
-                      <Link href={`/dashboard/berita/${item.id}/edit`}>
-                        <MdEdit className="size-4" />
-                      </Link>
-                      <DeleteNewsBtn id={item.id} />
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+    <section className="space-y-6">
+      <AdminPageHeader
+        eyebrow="Konten website"
+        title="Berita"
+        description={`Kelola berita yang ditampilkan di website. ${berita.length} berita tersimpan.`}
+        actionHref="/dashboard/berita/tambah"
+        actionLabel="Tambah berita"
+      />
+      <AdminDataTable
+        caption="Daftar berita"
+        columns={columns}
+        rows={rows}
+        emptyTitle="Belum ada berita"
+        emptyDescription="Tambahkan berita pertama untuk mulai mengisi halaman publik."
+      />
     </section>
   );
 }

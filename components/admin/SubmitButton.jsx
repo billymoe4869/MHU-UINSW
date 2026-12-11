@@ -1,13 +1,15 @@
 import { useFormStatus } from "react-dom";
 
-export default function SubmitButton({disabled = false}) {
+export default function SubmitButton({ disabled = false, label = "Simpan" }) {
   const { pending } = useFormStatus();
   return (
     <button
+      type="submit"
       disabled={pending || disabled}
-      className="px-4 py-2 bg-stone-400 cursor-pointer active:bg-stone-600 rounded-lg text-gray-50 font-semibold"
+      aria-busy={pending}
+      className="cta-button min-h-12 w-full rounded-lg px-5 py-3 text-base font-semibold sm:w-auto"
     >
-      {pending ? "Menyimpan..." : "Simpan"}
+      {pending ? "Menyimpan..." : label}
     </button>
   );
 }
