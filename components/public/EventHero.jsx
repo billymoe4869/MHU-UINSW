@@ -1,9 +1,13 @@
 import { getUpcomingEvent } from "@/lib/service/event";
 import Link from "next/link";
+import { connection } from "next/server";
 import EventCardHome from "./card/EventCardHero";
 
 export default async function EventHero() {
-  const kegiatan = await getUpcomingEvent();
+  await connection();
+  const now = new Date();
+  now.setSeconds(0, 0);
+  const kegiatan = await getUpcomingEvent(now);
 
   return (
     <section className="home-events" aria-labelledby="home-events-title">

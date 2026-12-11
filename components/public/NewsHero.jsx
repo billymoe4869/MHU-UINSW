@@ -28,7 +28,6 @@ export default async function NewsHero() {
                 slug={data.slug}
                 thumbnailUrl={data.thumbnailUrl}
                 publishedAt={data.publishedAt}
-                content={data.content}
               />
             ))}
           </div>

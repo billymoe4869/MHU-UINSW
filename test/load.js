@@ -13,4 +13,27 @@ export const options = {
         http_req_duration: ['p(95)<800'], // 95 request harus selesai di bawah 800ms
         http_req_failed: ['rate<0.01'],   // Tingkat error harus di bawah 1%
     }
-}
+};
+
+const BASE_URL =  __ENV.BASE_URL || "http://localhost:3000";
+
+export default function (){
+    //  1. halaman beranda 
+    const resHome = http.get(`${BASE_URL}/`);
+    check(resHome, {'Beranda 200': (r) => r.status === 200});
+    sleep(1);
+
+    // 2. halaman kepengurusan (test query prisma)
+    const resKepengurusan = http.get(`${BASE_URL}/kepengurusan`);
+    check(resKepengurusan, {'Kepengurusan 200': (r) => r.status === 200});
+    sleep(1);
+
+    // 3. halaman berita dan fitur pencarian 
+    const resBerita = http.get(`${BASE_URL}/berita`);
+    check(resBerita, {'Berita 200': (r) => r.status === 200});
+    sleep(1);
+
+    const resPencarian = http.get(`${BASE_URL}/berita?q=mahasiswa`);
+    check(resPencarian, {'Pencarian berita 200': (r) => r.status === 200});
+    sleep(2)
+} 

@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import ManagementArchive from "@/components/public/ManagementArchive";
 import {
   getPublicPeriodeBySlug,
+  getPublicPeriodeWithPengurusBySlug,
   getPublicPeriodeList,
-  getPublicPengurusByPeriod,
 } from "@/lib/service/pengurus";
 
 export async function generateMetadata({ params }) {
@@ -20,17 +20,15 @@ export default async function PeriodeKepengurusanPage({ params }) {
   const { slug } = await params;
   const [periods, period] = await Promise.all([
     getPublicPeriodeList(),
-    getPublicPeriodeBySlug(slug),
+    getPublicPeriodeWithPengurusBySlug(slug),
   ]);
   if (!period) notFound();
-
-  const assignments = await getPublicPengurusByPeriod(period.id);
 
   return (
     <ManagementArchive
       periods={periods}
       period={period}
-      assignments={assignments}
+      assignments={period.penugasan}
     />
   );
 }

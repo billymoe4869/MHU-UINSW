@@ -1,13 +1,13 @@
 import { auth } from "@/auth";
 
 export default auth((req) => {
-    const isLoggedIn = !!req.auth
     const isOnDashboard = req.nextUrl.pathname.startsWith("/dashboard");
+    const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(req.auth?.user?.role);
 
-    if (isOnDashboard && !isLoggedIn) {
-        return Response.redirect(new URL("/login", req.nextUrl))
+    if (isOnDashboard && !isAdmin) {
+        return Response.redirect(new URL("/login", req.nextUrl));
     }
-    return
+    return;
 })
 
 

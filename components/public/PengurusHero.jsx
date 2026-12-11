@@ -1,9 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  getActivePeriode,
-  getPublicPengurusByPeriod,
-} from "@/lib/service/pengurus";
+import { getPublicHomePengurus } from "@/lib/service/pengurus";
 
 function initials(name) {
   return name
@@ -16,10 +13,7 @@ function initials(name) {
 }
 
 export default async function PengurusHero() {
-  const period = await getActivePeriode();
-  const assignments = period
-    ? await getPublicPengurusByPeriod(period.id)
-    : [];
+  const assignments = await getPublicHomePengurus();
   const selected = assignments.slice(0, 4).map((assignment) => ({
     id: assignment.id,
     nama: assignment.nama || assignment.pengurus.nama,

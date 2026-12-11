@@ -6,9 +6,9 @@ import {
   IoMailOutline,
 } from "react-icons/io5";
 
-export default function Footer() {
-  const currentYear = new Date().getFullYear();
+const currentYear = new Date().getFullYear();
 
+export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">

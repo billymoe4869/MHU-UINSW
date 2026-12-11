@@ -1,6 +1,6 @@
 import ManagementArchive from "@/components/public/ManagementArchive";
 import {
-  getActivePeriode,
+  getPublicActivePeriodeWithPengurus,
   getPublicPeriodeList,
   getPublicPengurusByPeriod,
 } from "@/lib/service/pengurus";
@@ -13,18 +13,20 @@ export async function generateMetadata() {
 }
 
 export default async function KepengurusanPage() {
-  const [periods, period] = await Promise.all([
+  const [periods, activePeriod] = await Promise.all([
     getPublicPeriodeList(),
-    getActivePeriode(),
+    getPublicActivePeriodeWithPengurus(),
   ]);
-  const selectedPeriod = period || periods[0];
+  const selectedPeriod = activePeriod || periods[0];
   if (!selectedPeriod) {
     return (
       <ManagementArchive periods={[]} period={null} assignments={[]} />
     );
   }
 
-  const assignments = await getPublicPengurusByPeriod(selectedPeriod.id);
+  const assignments =
+    activePeriod?.penugasan ||
+    (await getPublicPengurusByPeriod(selectedPeriod.id));
 
   return (
     <ManagementArchive

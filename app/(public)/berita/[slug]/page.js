@@ -1,4 +1,4 @@
-import { getNewsBySlug, getLatestNews } from "@/lib/service/news";
+import { getNewsBySlug, getRelatedNews } from "@/lib/service/news";
 
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -7,8 +7,10 @@ import NewsShareButtons from "@/components/public/NewsShareButtons";
 
 export default async function page({ params }) {
   const { slug } = await params;
-  const news = await getNewsBySlug(slug);
-  const recentNews = await getLatestNews();
+  const [news, recentNews] = await Promise.all([
+    getNewsBySlug(slug),
+    getRelatedNews(),
+  ]);
 
   if (!news) notFound();
 
