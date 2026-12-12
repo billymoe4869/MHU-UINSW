@@ -15,6 +15,12 @@ async function main() {
       password: "Bakerstreet221b",
       role: Role.SUPER_ADMIN,
     },
+    {
+      name: "Admin MHU",
+      email: "mhuuinkediri23@gmail.com",
+      password: "MHUUINSW_290523",
+      role: Role.ADMIN
+,    }
   ];
 
   for (const admin of admins) {

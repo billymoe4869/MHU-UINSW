@@ -11,18 +11,9 @@ function initials(name) {
     .toLocaleUpperCase("id-ID");
 }
 
-function formatPeriodDate(date) {
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
-}
-
 function PersonCard({ assignment, featured = false, compact = false }) {
-  const name = assignment.nama || assignment.pengurus.nama;
-  const photo = assignment.fotoUrl || assignment.pengurus.fotoUrl;
+  const name = assignment.anggota.nama;
+  const photo = assignment.anggota.fotoUrl;
   const position = assignment.jabatan;
 
   return (
@@ -43,6 +34,7 @@ function PersonCard({ assignment, featured = false, compact = false }) {
             fill={!compact}
             width={compact ? 144 : undefined}
             height={compact ? 144 : undefined}
+            unoptimized
             sizes={
               compact
                 ? "72px"
@@ -61,8 +53,10 @@ function PersonCard({ assignment, featured = false, compact = false }) {
       <div className="management-person__detail">
         <h3>{name}</h3>
         <p>{position}</p>
-        {assignment.deskripsi && (
-          <p className="management-person__description">{assignment.deskripsi}</p>
+        {assignment.anggota.deskripsi && (
+          <p className="management-person__description">
+            {assignment.anggota.deskripsi}
+          </p>
         )}
       </div>
     </article>
@@ -70,29 +64,38 @@ function PersonCard({ assignment, featured = false, compact = false }) {
 }
 
 export default function ManagementArchive({ periods, period, assignments }) {
-  const leaders = assignments.filter((assignment) => assignment.tingkat === 1);
-  const core = assignments.filter((assignment) => assignment.tingkat === 2);
-  const divisionMembers = assignments.filter((assignment) => assignment.tingkat === 3);
+  const coreAppointments = assignments.filter(
+    (assignment) => assignment.divisiId === null,
+  );
+  const leaders = coreAppointments.filter((assignment) =>
+    /^ketua(?: umum)?$/i.test(assignment.jabatan.trim()),
+  );
+  const core = coreAppointments.filter(
+    (assignment) => !leaders.includes(assignment),
+  );
+  const divisionMembers = assignments.filter(
+    (assignment) => assignment.divisiId !== null,
+  );
   const divisionMap = new Map();
 
   for (const assignment of divisionMembers) {
-    const divisionName =
-      assignment.divisiPeriode?.nama ||
-      assignment.divisiNama ||
-      assignment.divisi?.nama ||
-      "Belum dikelompokkan";
-    const key = `${assignment.divisiPeriodeId || assignment.divisiId || divisionName}`;
+    const divisionName = assignment.divisi?.nama || "Belum dikelompokkan";
+    const key = assignment.divisiId || divisionName;
     if (!divisionMap.has(key)) {
       divisionMap.set(key, {
         id: key,
         name: divisionName,
-        photo: assignment.divisiPeriode?.fotoUrl || null,
-        description: assignment.divisiPeriode?.deskripsi || null,
+        order: assignment.divisi?.urutan ?? Number.MAX_SAFE_INTEGER,
+        photo: assignment.divisi?.fotoUrl || null,
+        description: assignment.divisi?.deskripsi || null,
         members: [],
       });
     }
     divisionMap.get(key).members.push(assignment);
   }
+  const divisions = [...divisionMap.values()].sort(
+    (a, b) => a.order - b.order || a.name.localeCompare(b.name, "id"),
+  );
 
   return (
     <div className="management-page">
@@ -106,27 +109,32 @@ export default function ManagementArchive({ periods, period, assignments }) {
         </div>
         {period && (
           <div className="management-period-summary">
-            <span>{period.isActive ? "Periode aktif" : "Periode arsip"}</span>
+            <span>{period.isAktif ? "Periode aktif" : "Periode arsip"}</span>
             <strong>{period.nama}</strong>
             <small>
-              {formatPeriodDate(period.mulaiPada)} — {formatPeriodDate(period.selesaiPada)}
+              {period.tahunMulai} — {period.tahunSelesai}
             </small>
           </div>
         )}
       </header>
 
-      <nav className="management-period-nav" aria-label="Pilih periode kepengurusan">
+      <nav
+        className="management-period-nav"
+        aria-label="Pilih periode kepengurusan"
+      >
         <span className="management-period-nav__label">Periode</span>
         <div className="management-period-nav__options">
           {periods.map((item) => (
             <Link
               key={item.id}
-              href={item.isActive ? "/kepengurusan" : `/kepengurusan/${item.slug}`}
+              href={
+                item.isAktif ? "/kepengurusan" : `/kepengurusan/${item.slug}`
+              }
               aria-current={item.id === period?.id ? "page" : undefined}
               className={item.id === period?.id ? "is-active" : ""}
             >
               {item.nama}
-              {item.isActive ? " · Aktif" : ""}
+              {item.isAktif ? " · Aktif" : ""}
             </Link>
           ))}
         </div>
@@ -167,14 +175,14 @@ export default function ManagementArchive({ periods, period, assignments }) {
             </section>
           )}
 
-          {divisionMap.size > 0 && (
+          {divisions.length > 0 && (
             <section className="management-section" aria-labelledby="management-divisions-title">
               <header className="management-section__heading">
                 <p>Bidang kerja</p>
                 <h2 id="management-divisions-title">Divisi kepengurusan</h2>
               </header>
               <div className="management-divisions">
-                {[...divisionMap.values()].map((division) => (
+                {divisions.map((division) => (
                   <article className="management-division" key={division.id}>
                     {division.photo && (
                       <div className="management-division__photo">
@@ -182,6 +190,7 @@ export default function ManagementArchive({ periods, period, assignments }) {
                           src={division.photo}
                           alt={`Foto grup ${division.name}`}
                           fill
+                          unoptimized
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
                           className="object-cover"
                         />

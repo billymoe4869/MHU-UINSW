@@ -42,6 +42,13 @@ export default function NewsForm({ berita = null }) {
       return;
     }
 
+    if (file.size > 2 * 1024 * 1024) {
+      setFileError("Ukuran file maksimal 2 MB.");
+      e.target.value = "";
+      setPreview(berita?.thumbnailUrl || null);
+      return;
+    }
+
     setFileError("");
     setPreview(URL.createObjectURL(file));
   };

@@ -25,7 +25,7 @@ export default async function KepengurusanPage() {
   }
 
   const assignments =
-    activePeriod?.penugasan ||
+    activePeriod?.kepengurusan ||
     (await getPublicPengurusByPeriod(selectedPeriod.id));
 
   return (

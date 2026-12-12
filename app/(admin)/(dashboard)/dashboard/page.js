@@ -18,7 +18,7 @@ import {
   MdEvent,
   MdShoppingBag,
 } from "react-icons/md";
-import { countPengurus } from "@/lib/service/pengurus";
+import { countAnggota } from "@/lib/service/pengurus";
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -105,7 +105,7 @@ export default async function Dashboard() {
     countNews(),
     countAnnouncement(),
     countEvent(),
-    countPengurus(),
+    countAnggota(),
     countProduct(),
     getRecentNewsAdmin(),
     getRecentAnnounAdmin(),

@@ -1,61 +1,38 @@
 import { notFound } from "next/navigation";
-import PengurusForm from "@/components/admin/form/PengurusForm";
+import AdminFormShell from "@/components/admin/form/AdminFormShell";
+import PlacementForm from "@/components/admin/form/PlacementForm";
 import {
+  getAllAnggota,
   getAllDivisi,
   getAllPeriode,
-  getPengurusById,
-  getActivePeriode,
+  getKepengurusanById,
 } from "@/lib/service/pengurus";
 
-export default async function EditPengurus({ params, searchParams }) {
-  const [{ id }, { periode: requestedPeriodId }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
-  const [pengurus, divisions, periods, activePeriod] = await Promise.all([
-    getPengurusById(id),
+export default async function EditPenempatanPage({ params }) {
+  const { id } = await params;
+  const [appointment, members, divisions, periods] = await Promise.all([
+    getKepengurusanById(id),
+    getAllAnggota(),
     getAllDivisi(),
     getAllPeriode(),
-    getActivePeriode(),
   ]);
-
-  if (!pengurus) notFound();
-
-  const defaultPeriodId =
-    pengurus.penugasan.find(
-      (assignment) => assignment.periodeId === requestedPeriodId,
-    )?.periodeId ||
-    pengurus.penugasan.find((assignment) => assignment.periode?.isActive)
-      ?.periodeId ||
-    activePeriod?.id ||
-    pengurus.penugasan[0]?.periodeId ||
-    "";
-  const selectedAssignment = pengurus.penugasan.find(
-    (assignment) => assignment.periodeId === defaultPeriodId,
-  );
-  const formPengurus = selectedAssignment
-    ? {
-        ...pengurus,
-        nama: selectedAssignment.nama,
-        jabatan: selectedAssignment.jabatan,
-        divisi:
-          selectedAssignment.divisiPeriode?.nama ||
-          selectedAssignment.divisiNama ||
-          selectedAssignment.divisi?.nama ||
-          "",
-        fotoUrl: selectedAssignment.fotoUrl || pengurus.fotoUrl,
-        tingkat: selectedAssignment.tingkat,
-        urutan: selectedAssignment.urutan,
-        deskripsi: selectedAssignment.deskripsi,
-      }
-    : pengurus;
+  if (!appointment) notFound();
 
   return (
-    <PengurusForm
-      pengurus={formPengurus}
-      divisions={divisions}
-      periods={periods}
-      defaultPeriodId={defaultPeriodId}
-    />
+    <AdminFormShell
+      eyebrow={`Periode ${appointment.periode.nama}`}
+      title={`Edit penempatan ${appointment.jabatan}`}
+      description="Perubahan berlaku hanya untuk penempatan pada periode ini. Profil master anggota tetap terpisah."
+      backHref={`/dashboard/pengurus?periode=${appointment.periodeId}`}
+      backLabel="Kembali ke struktur periode"
+    >
+      <PlacementForm
+        members={members}
+        divisions={divisions}
+        periods={periods}
+        periodId={appointment.periodeId}
+        appointment={appointment}
+      />
+    </AdminFormShell>
   );
 }

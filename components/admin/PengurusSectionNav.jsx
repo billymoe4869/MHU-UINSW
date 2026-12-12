@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const sections = [
-  { href: "/dashboard/pengurus", label: "Ringkasan" },
-  { href: "/dashboard/pengurus/anggota", label: "Anggota" },
-  { href: "/dashboard/pengurus/divisi", label: "Divisi" },
-  { href: "/dashboard/pengurus/periode", label: "Periode" },
+  { href: "/dashboard/pengurus", label: "Struktur" },
+  { href: "/dashboard/pengurus/anggota", label: "Master Anggota" },
+  { href: "/dashboard/pengurus/divisi", label: "Master Divisi" },
+  { href: "/dashboard/pengurus/periode", label: "Master Periode" },
 ];
 
 export default function PengurusSectionNav({ active }) {

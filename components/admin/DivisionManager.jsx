@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import {
   createDivisiAction,
   deleteDivisiAction,
-  saveDivisiPeriodeAction,
   updateDivisiAction,
 } from "@/lib/actions/pengurus";
 import DeleteButton from "@/components/admin/button/DeleteButton";
@@ -22,75 +21,10 @@ import {
 
 function DivisionForm({ division = null }) {
   const isEdit = Boolean(division);
-  const inputPrefix = division?.id || "baru";
-
-  return (
-    <form
-      action={isEdit ? updateDivisiAction : createDivisiAction}
-      className="grid gap-4 rounded-xl border border-[var(--admin-pengurus-divisions-soft)] bg-[var(--admin-pengurus-paper)] p-4 md:grid-cols-[minmax(0,1fr)_7rem_auto] md:items-end"
-    >
-      {isEdit && <input type="hidden" name="id" value={division.id} />}
-      <div className={adminFieldGroupClassName}>
-        <label
-          htmlFor={`divisi-nama-${inputPrefix}`}
-          className={adminLabelClassName}
-        >
-          Nama master divisi
-        </label>
-        <input
-          id={`divisi-nama-${inputPrefix}`}
-          name="nama"
-          type="text"
-          required
-          maxLength={120}
-          defaultValue={division?.nama || ""}
-          className={adminInputClassName}
-        />
-      </div>
-      <div className={adminFieldGroupClassName}>
-        <label
-          htmlFor={`divisi-urutan-${inputPrefix}`}
-          className={adminLabelClassName}
-        >
-          Urutan awal
-        </label>
-        <input
-          id={`divisi-urutan-${inputPrefix}`}
-          name="urutan"
-          type="number"
-          min="0"
-          step="1"
-          required
-          defaultValue={division?.urutan ?? 0}
-          className={adminInputClassName}
-        />
-      </div>
-      <div className="flex flex-wrap items-center gap-2 md:justify-end">
-        <SubmitButton
-          label={isEdit ? "Simpan nama divisi" : "Tambah master divisi"}
-        />
-        {division && division._count?.periodeDivisi === 0 && (
-          <DeleteButton
-            onDelete={() => deleteDivisiAction(division.id)}
-            title={`Hapus master divisi ${division.nama}`}
-            message="Master divisi hanya dapat dihapus jika belum digunakan oleh arsip periode."
-            label={`Hapus master divisi ${division.nama}`}
-          />
-        )}
-        {division && division._count?.periodeDivisi > 0 && (
-          <span className="px-2 text-xs text-slate-500">
-            Digunakan {division._count.periodeDivisi} arsip
-          </span>
-        )}
-      </div>
-    </form>
-  );
-}
-
-function PeriodDivisionForm({ division, period, snapshot }) {
-  const [preview, setPreview] = useState(snapshot?.fotoUrl || null);
+  const id = division?.id || "new";
+  const [preview, setPreview] = useState(division?.fotoUrl || null);
   const [fileError, setFileError] = useState("");
-  const inputPrefix = `${period.id}-${division.id}`;
+  const [removePhoto, setRemovePhoto] = useState(false);
 
   useEffect(() => {
     if (!preview?.startsWith("blob:")) return undefined;
@@ -104,247 +38,206 @@ function PeriodDivisionForm({ division, period, snapshot }) {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setFileError("Foto harus berformat JPG, PNG, atau WebP.");
       event.target.value = "";
-      setPreview(snapshot?.fotoUrl || null);
+      setPreview(division?.fotoUrl || null);
+      setRemovePhoto(false);
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
       setFileError("Ukuran foto maksimal 2 MB.");
       event.target.value = "";
-      setPreview(snapshot?.fotoUrl || null);
+      setPreview(division?.fotoUrl || null);
+      setRemovePhoto(false);
       return;
     }
 
     setFileError("");
+    setRemovePhoto(false);
     setPreview(URL.createObjectURL(file));
   }
 
   return (
     <form
-      action={saveDivisiPeriodeAction}
-      className="grid gap-4 rounded-xl border border-[var(--admin-pengurus-divisions-soft)] bg-[var(--admin-pengurus-paper)] p-4 lg:grid-cols-2"
+      action={isEdit ? updateDivisiAction : createDivisiAction}
+      className="grid gap-4 rounded-xl border border-[var(--admin-pengurus-divisions-soft)] bg-[var(--admin-pengurus-paper)] p-4 md:grid-cols-2"
     >
-      <input type="hidden" name="periodeId" value={period.id} />
-      <input type="hidden" name="divisiId" value={division.id} />
-      <div className="lg:col-span-2">
-        <h3 className="font-semibold text-slate-900">{division.nama}</h3>
-        <p className="mt-1 text-sm text-slate-600">
-          Pengaturan foto dan detail khusus periode {period.nama}.
-        </p>
-      </div>
-
+      {isEdit && <input type="hidden" name="id" value={division.id} />}
       <div className={adminFieldGroupClassName}>
-        <label
-          htmlFor={`periode-divisi-nama-${inputPrefix}`}
-          className={adminLabelClassName}
-        >
-          Nama divisi pada periode ini
+        <label htmlFor={`divisi-nama-${id}`} className={adminLabelClassName}>
+          Nama divisi
         </label>
         <input
-          id={`periode-divisi-nama-${inputPrefix}`}
+          id={`divisi-nama-${id}`}
           name="nama"
           required
           maxLength={120}
-          defaultValue={snapshot?.nama || division.nama}
+          defaultValue={division?.nama || ""}
           className={adminInputClassName}
         />
       </div>
       <div className={adminFieldGroupClassName}>
-        <label
-          htmlFor={`periode-divisi-urutan-${inputPrefix}`}
-          className={adminLabelClassName}
-        >
-          Urutan pada periode ini
+        <label htmlFor={`divisi-urutan-${id}`} className={adminLabelClassName}>
+          Urutan tampil
         </label>
         <input
-          id={`periode-divisi-urutan-${inputPrefix}`}
+          id={`divisi-urutan-${id}`}
           name="urutan"
           type="number"
           min="0"
           step="1"
           required
-          defaultValue={snapshot?.urutan ?? division.urutan}
+          defaultValue={division?.urutan ?? 0}
           className={adminInputClassName}
         />
       </div>
-      <div className={`${adminFieldGroupClassName} lg:col-span-2`}>
-        <span className={adminLabelClassName}>Thumbnail grup divisi</span>
+      <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+        <label
+          htmlFor={`divisi-deskripsi-${id}`}
+          className={adminLabelClassName}
+        >
+          Deskripsi divisi (opsional)
+        </label>
+        <textarea
+          id={`divisi-deskripsi-${id}`}
+          name="deskripsi"
+          rows={3}
+          maxLength={500}
+          defaultValue={division?.deskripsi || ""}
+          className={adminTextareaClassName}
+        />
+      </div>
+      <div className={`${adminFieldGroupClassName} md:col-span-2`}>
+        <span className={adminLabelClassName}>Foto grup divisi (opsional)</span>
         <input
           type="file"
-          id={`periode-divisi-foto-${inputPrefix}`}
+          id={`divisi-foto-${id}`}
           name="fotoDivisi"
           className={adminFileInputClassName}
           onChange={handleFileChange}
           accept="image/jpeg, image/png, image/webp"
-          aria-describedby={`periode-divisi-foto-help-${inputPrefix}${fileError ? ` periode-divisi-foto-error-${inputPrefix}` : ""}`}
+          aria-describedby={`divisi-foto-help-${id}${fileError ? ` divisi-foto-error-${id}` : ""}`}
           aria-invalid={fileError ? true : undefined}
         />
         <label
-          htmlFor={`periode-divisi-foto-${inputPrefix}`}
+          htmlFor={`divisi-foto-${id}`}
           className={adminFileLabelClassName}
         >
-          {preview ? "Pilih thumbnail lain" : "Pilih thumbnail grup"}
+          {preview ? "Ubah foto grup" : "Pilih foto grup"}
         </label>
-        <p
-          id={`periode-divisi-foto-help-${inputPrefix}`}
-          className="text-sm text-slate-600"
-        >
-          JPG, PNG, atau WebP; maksimal 2 MB. Foto tersimpan untuk periode ini
-          saja.
+        <p id={`divisi-foto-help-${id}`} className="text-sm text-slate-600">
+          JPG, PNG, atau WebP; ukuran maksimal 2 MB.
         </p>
         {fileError && (
           <p
-            id={`periode-divisi-foto-error-${inputPrefix}`}
+            id={`divisi-foto-error-${id}`}
             role="alert"
             className="text-sm font-medium text-red-700"
           >
             {fileError}
           </p>
         )}
-        {preview && (
+        {division?.fotoUrl && (
+          <label className="mt-2 flex min-h-11 w-fit items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-800">
+            <input
+              type="checkbox"
+              name="removeFoto"
+              checked={removePhoto}
+              onChange={(event) => setRemovePhoto(event.target.checked)}
+              className="size-4 accent-red-700"
+            />
+            Hapus foto divisi saat disimpan
+          </label>
+        )}
+        {preview && !removePhoto && (
           <div className="relative mt-2 aspect-[16/9] w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
             <Image
               src={preview}
-              alt={`Pratinjau thumbnail ${snapshot?.nama || division.nama} periode ${period.nama}`}
+              alt={`Pratinjau foto ${division?.nama || "divisi"}`}
               fill
+              unoptimized
               sizes="(max-width: 640px) 100vw, 384px"
               className="object-cover"
             />
           </div>
         )}
       </div>
-      <div className={`${adminFieldGroupClassName} lg:col-span-2`}>
-        <label
-          htmlFor={`periode-divisi-deskripsi-${inputPrefix}`}
-          className={adminLabelClassName}
-        >
-          Keterangan divisi pada periode ini
-        </label>
-        <textarea
-          id={`periode-divisi-deskripsi-${inputPrefix}`}
-          name="deskripsi"
-          rows={3}
-          maxLength={500}
-          defaultValue={snapshot?.deskripsi || ""}
-          className={adminTextareaClassName}
-        />
-      </div>
-      <div className="flex justify-end lg:col-span-2">
-        <SubmitButton
-          disabled={Boolean(fileError)}
-          label={snapshot ? "Simpan pengaturan periode" : "Simpan thumbnail periode"}
-        />
+      <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
+        <p className="text-sm text-slate-600">
+          {division
+            ? `${division._count.kepengurusan} penempatan pada seluruh periode`
+            : "Divisi master dapat dipakai pada beberapa periode."}
+        </p>
+        <div className="flex items-center gap-2">
+          <SubmitButton
+            disabled={Boolean(fileError)}
+            label={isEdit ? "Simpan divisi" : "Tambah divisi"}
+          />
+          {division && (
+            <DeleteButton
+              onDelete={() => deleteDivisiAction(division.id)}
+              title={`Hapus divisi ${division.nama}`}
+              message={`Divisi ini digunakan pada ${division._count.kepengurusan} penempatan. Menghapus divisi juga menghapus semua penempatan yang terkait dari seluruh periode, tetapi data master anggota tetap ada.`}
+              label={`Hapus divisi ${division.nama}`}
+            />
+          )}
+        </div>
       </div>
     </form>
   );
 }
 
-export default function DivisionManager({
-  divisions,
-  periods,
-  period,
-  periodDivisions,
-}) {
-  const snapshotsByDivision = new Map(
-    periodDivisions.map((snapshot) => [snapshot.divisiId, snapshot]),
-  );
-
+export default function DivisionManager({ divisions }) {
   return (
     <section
       aria-labelledby="division-management-title"
-      className="space-y-5 rounded-2xl border border-[var(--admin-pengurus-people-soft)] bg-[var(--admin-pengurus-people-soft)] p-4 sm:p-6"
+      className="space-y-5 rounded-2xl border border-[var(--admin-pengurus-divisions-soft)] bg-[var(--admin-pengurus-divisions-soft)] p-4 sm:p-6"
     >
       <header>
         <p className="text-sm font-semibold text-blue-800">
-          Pengelolaan organisasi
+          Data master kepengurusan
         </p>
         <h2
           id="division-management-title"
-          className="mt-1 text-xl font-semibold tracking-tight text-[var(--admin-pengurus-people)]"
+          className="mt-1 text-xl font-semibold tracking-tight text-slate-950"
         >
-          Master Divisi
+          Master divisi
         </h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Master menyimpan identitas umum divisi. Thumbnail, nama tampilan, dan
-          keterangan dikelola terpisah untuk setiap periode.
+          Nama, urutan, deskripsi, dan foto divisi digunakan pada semua periode
+          yang menempatkan anggota di divisi tersebut.
         </p>
       </header>
 
       <DivisionForm />
 
       {divisions.length > 0 ? (
-        <ul className="space-y-3" aria-label="Daftar master divisi">
+        <div className="space-y-3">
           {divisions.map((division) => (
-            <li key={division.id}>
-              <DivisionForm division={division} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-600">
-          Master divisi akan dibuat otomatis saat anggota pertama ditambahkan,
-          atau dapat dibuat di sini.
-        </p>
-      )}
-
-      <section
-        aria-labelledby="period-division-title"
-        className="space-y-4 border-t border-[var(--admin-pengurus-people)]/20 pt-5"
-      >
-        <header>
-          <h3
-            id="period-division-title"
-            className="text-lg font-semibold text-slate-950"
-          >
-            Thumbnail dan detail per periode
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Setiap periode mempunyai foto grup sendiri. Mengganti foto di satu
-            periode tidak mengubah foto arsip periode lain.
-          </p>
-        </header>
-
-        <nav className="flex flex-wrap gap-2" aria-label="Pilih periode divisi">
-          {periods.map((item) => (
             <Link
-              key={item.id}
-              href={`/dashboard/pengurus/divisi?periode=${item.id}`}
-              aria-current={item.id === period?.id ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                item.id === period?.id
-                  ? "border-[var(--cta-gold-active)] bg-[var(--cta-gold)] text-[var(--brand-blue-deep)]"
-                  : "border-amber-200 bg-[var(--admin-pengurus-paper)] text-slate-700 hover:border-amber-400 hover:bg-amber-50"
-              }`}
+              key={division.id}
+              href={`/dashboard/pengurus/divisi/${division.id}`}
+              className="flex min-h-24 items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
             >
-              {item.nama}
-              {item.isActive ? " · Aktif" : ""}
+              <span className="min-w-0">
+                <span className="block truncate font-semibold text-slate-950">
+                  {division.nama}
+                </span>
+                <span className="mt-1 block text-sm text-slate-600">
+                  Urutan {division.urutan} · {division._count.kepengurusan}{" "}
+                  penempatan lintas periode
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-blue-800">
+                Detail & edit →
+              </span>
             </Link>
           ))}
-        </nav>
-
-        {period ? (
-          divisions.length > 0 ? (
-            <div className="space-y-3">
-              {divisions.map((division) => (
-                <PeriodDivisionForm
-                  key={`${period.id}-${division.id}`}
-                  division={division}
-                  period={period}
-                  snapshot={snapshotsByDivision.get(division.id) || null}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-600">
-              Tambahkan master divisi terlebih dahulu.
-            </p>
-          )
-        ) : (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-600">
-            Tambahkan periode kepengurusan terlebih dahulu.
-          </p>
-        )}
-      </section>
+        </div>
+      ) : (
+        <p className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-600">
+          Belum ada divisi master.
+        </p>
+      )}
     </section>
   );
 }

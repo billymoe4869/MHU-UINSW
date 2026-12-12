@@ -14,35 +14,22 @@ import {
   adminLabelClassName,
 } from "@/components/admin/form/AdminFormShell";
 
-function dateInputValue(date) {
-  return new Date(date).toISOString().slice(0, 10);
-}
-
-function formatPeriodDate(date) {
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
-}
-
-function PeriodCard({ period }) {
-  const canDelete = period._count?.penugasan === 0;
+function PeriodCard({ period, hasOtherPeriods }) {
+  const canDelete = !period.isAktif || !hasOtherPeriods;
 
   return (
-    <article className="space-y-4 rounded-xl border border-[var(--admin-pengurus-periods-soft)] border-l-4 border-l-[var(--admin-pengurus-periods)] bg-[var(--admin-pengurus-paper)] p-4 sm:p-5">
+    <article className="space-y-4 rounded-2xl border border-[var(--admin-pengurus-periods-soft)] border-l-4 border-l-[var(--admin-pengurus-periods)] bg-[var(--admin-pengurus-paper)] p-4 sm:p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold text-slate-950">
             {period.nama}
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            {formatPeriodDate(period.mulaiPada)} —{" "}
-            {formatPeriodDate(period.selesaiPada)}
+            {period.tahunMulai}–{period.tahunSelesai} ·{" "}
+            {period._count.kepengurusan} penempatan
           </p>
         </div>
-        {period.isActive ? (
+        {period.isAktif ? (
           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
             Periode aktif
           </span>
@@ -63,7 +50,7 @@ function PeriodCard({ period }) {
         className="grid gap-4 border-t border-[var(--admin-pengurus-periods-soft)] pt-4 sm:grid-cols-2"
       >
         <input type="hidden" name="id" value={period.id} />
-        <div className={adminFieldGroupClassName}>
+        <div className={`${adminFieldGroupClassName} sm:col-span-2`}>
           <label
             htmlFor={`periode-nama-${period.id}`}
             className={adminLabelClassName}
@@ -81,74 +68,59 @@ function PeriodCard({ period }) {
         </div>
         <div className={adminFieldGroupClassName}>
           <label
-            htmlFor={`periode-urutan-${period.id}`}
+            htmlFor={`periode-tahun-mulai-${period.id}`}
             className={adminLabelClassName}
           >
-            Urutan arsip
+            Tahun mulai
           </label>
           <input
-            id={`periode-urutan-${period.id}`}
-            name="urutan"
+            id={`periode-tahun-mulai-${period.id}`}
+            name="tahunMulai"
             type="number"
-            min="0"
+            min="1900"
+            max="2200"
             step="1"
             required
-            defaultValue={period.urutan}
+            defaultValue={period.tahunMulai}
             className={adminInputClassName}
           />
         </div>
         <div className={adminFieldGroupClassName}>
           <label
-            htmlFor={`periode-mulai-${period.id}`}
+            htmlFor={`periode-tahun-selesai-${period.id}`}
             className={adminLabelClassName}
           >
-            Tanggal mulai
+            Tahun selesai
           </label>
           <input
-            id={`periode-mulai-${period.id}`}
-            name="mulaiPada"
-            type="date"
+            id={`periode-tahun-selesai-${period.id}`}
+            name="tahunSelesai"
+            type="number"
+            min="1900"
+            max="2200"
+            step="1"
             required
-            defaultValue={dateInputValue(period.mulaiPada)}
-            className={adminInputClassName}
-          />
-        </div>
-        <div className={adminFieldGroupClassName}>
-          <label
-            htmlFor={`periode-selesai-${period.id}`}
-            className={adminLabelClassName}
-          >
-            Tanggal selesai
-          </label>
-          <input
-            id={`periode-selesai-${period.id}`}
-            name="selesaiPada"
-            type="date"
-            required
-            defaultValue={dateInputValue(period.selesaiPada)}
+            defaultValue={period.tahunSelesai}
             className={adminInputClassName}
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
           <p className="text-sm text-slate-600">
-            {period._count?.penugasan || 0} anggota ·{" "}
-            {period._count?.periodeDivisi || 0} data divisi per periode
+            Data penempatan mengikuti periode ini. Menghapus periode menghapus
+            penempatannya, bukan data master anggota atau divisi.
           </p>
           <div className="flex items-center gap-2">
-            <SubmitButton label="Simpan perubahan" />
+            <SubmitButton label="Simpan periode" />
             {canDelete ? (
               <DeleteButton
                 onDelete={() => deletePeriodeAction(period.id)}
                 title={`Hapus periode ${period.nama}`}
-                message={`Periode ini belum memiliki penugasan anggota. Periode dan ${period._count?.periodeDivisi || 0} snapshot divisi beserta thumbnail-nya akan dihapus.`}
+                message={`Periode ini memiliki ${period._count.kepengurusan} penempatan. Penempatan pada periode ini akan dihapus; data master anggota dan divisi tetap disimpan.`}
                 label={`Hapus periode ${period.nama}`}
               />
             ) : (
-              <span
-                title="Kosongkan data anggota dan divisi periode ini sebelum menghapus."
-                className="px-2 text-xs text-slate-500"
-              >
-                Hapus anggota periode terlebih dahulu
+              <span className="max-w-48 text-xs text-slate-500">
+                Jadikan periode lain aktif sebelum menghapus.
               </span>
             )}
           </div>
@@ -164,7 +136,11 @@ export default function PeriodManager({ periods }) {
       {periods.length > 0 ? (
         <div className="space-y-4">
           {periods.map((period) => (
-            <PeriodCard key={period.id} period={period} />
+            <PeriodCard
+              key={period.id}
+              period={period}
+              hasOtherPeriods={periods.length > 1}
+            />
           ))}
         </div>
       ) : (
@@ -186,15 +162,15 @@ export default function PeriodManager({ periods }) {
             Buat periode baru
           </h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Isi masa jabatan. Setelah dibuat, Anda bisa memilihnya saat
-            menambahkan anggota.
+            Periode baru dimulai tanpa penempatan. Tambahkan susunan melalui
+            menu Struktur.
           </p>
         </header>
         <form
           action={createPeriodeAction}
           className="grid gap-4 rounded-xl border border-amber-200 bg-[var(--admin-pengurus-paper)] p-4 md:grid-cols-2"
         >
-          <div className={adminFieldGroupClassName}>
+          <div className={`${adminFieldGroupClassName} md:col-span-2`}>
             <label htmlFor="nama-periode" className={adminLabelClassName}>
               Nama periode
             </label>
@@ -203,51 +179,45 @@ export default function PeriodManager({ periods }) {
               name="nama"
               required
               maxLength={120}
-              placeholder="Contoh: 2025—2027"
+              placeholder="Contoh: 2025/2026"
               className={adminInputClassName}
             />
           </div>
           <div className={adminFieldGroupClassName}>
-            <label htmlFor="urutan-periode" className={adminLabelClassName}>
-              Urutan arsip
+            <label htmlFor="tahun-mulai-periode" className={adminLabelClassName}>
+              Tahun mulai
             </label>
             <input
-              id="urutan-periode"
-              name="urutan"
+              id="tahun-mulai-periode"
+              name="tahunMulai"
               type="number"
-              min="0"
+              min="1900"
+              max="2200"
               step="1"
               required
-              defaultValue={periods.length}
               className={adminInputClassName}
             />
           </div>
           <div className={adminFieldGroupClassName}>
-            <label htmlFor="mulai-periode" className={adminLabelClassName}>
-              Tanggal mulai
+            <label
+              htmlFor="tahun-selesai-periode"
+              className={adminLabelClassName}
+            >
+              Tahun selesai
             </label>
             <input
-              id="mulai-periode"
-              name="mulaiPada"
-              type="date"
-              required
-              className={adminInputClassName}
-            />
-          </div>
-          <div className={adminFieldGroupClassName}>
-            <label htmlFor="selesai-periode" className={adminLabelClassName}>
-              Tanggal selesai
-            </label>
-            <input
-              id="selesai-periode"
-              name="selesaiPada"
-              type="date"
+              id="tahun-selesai-periode"
+              name="tahunSelesai"
+              type="number"
+              min="1900"
+              max="2200"
+              step="1"
               required
               className={adminInputClassName}
             />
           </div>
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-            <input type="checkbox" name="isActive" />
+            <input type="checkbox" name="isAktif" />
             Jadikan periode aktif
           </label>
           <div className="flex items-end justify-end">

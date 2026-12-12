@@ -45,6 +45,13 @@ export default function ProductForm({ product = null }) {
       return;
     }
 
+    if (file.size > 2 * 1024 * 1024) {
+      setFileError("Ukuran file maksimal 2 MB.");
+      e.target.value = "";
+      setPreview(product?.imageUrl || null);
+      return;
+    }
+
     setFileError("");
     setPreview(URL.createObjectURL(file));
   };

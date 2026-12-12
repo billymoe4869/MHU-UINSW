@@ -28,7 +28,7 @@ export default async function PeriodeKepengurusanPage({ params }) {
     <ManagementArchive
       periods={periods}
       period={period}
-      assignments={period.penugasan}
+      assignments={period.kepengurusan}
     />
   );
 }

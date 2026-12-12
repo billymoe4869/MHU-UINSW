@@ -16,9 +16,9 @@ export default async function PengurusHero() {
   const assignments = await getPublicHomePengurus();
   const selected = assignments.slice(0, 4).map((assignment) => ({
     id: assignment.id,
-    nama: assignment.nama || assignment.pengurus.nama,
+    nama: assignment.anggota.nama,
     jabatan: assignment.jabatan,
-    fotoUrl: assignment.fotoUrl || assignment.pengurus.fotoUrl,
+    fotoUrl: assignment.anggota.fotoUrl,
   }));
 
   return (
@@ -53,6 +53,7 @@ export default async function PengurusHero() {
                     src={person.fotoUrl}
                     alt={`Foto ${person.nama}`}
                     fill
+                    unoptimized
                     sizes="(max-width: 640px) 42vw, 160px"
                     className="object-cover object-top"
                   />

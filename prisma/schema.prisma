@@ -135,92 +135,59 @@ model SiteSetting {
   updatedAt DateTime @updatedAt
 }
 
-model Pengurus {
-  id        String              @id @default(cuid())
-  nama      String
-  jabatan   String
-  divisi    String?
-  fotoUrl   String?
-  tingkat   Int                 @default(3)
-  urutan    Int                 @default(0)
-  deskripsi String?
-  penugasan PenugasanPengurus[]
-  createdAt DateTime            @default(now())
-  updatedAt DateTime            @updatedAt
+model Anggota {
+  id           String         @id @default(cuid())
+  nama         String
+  fotoUrl      String?
+  deskripsi    String?
+  kepengurusan Kepengurusan[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model Periode {
+  id           String         @id @default(cuid())
+  nama         String
+  slug         String         @unique
+  tahunMulai   Int
+  tahunSelesai Int
+  isAktif      Boolean        @default(false)
+  kepengurusan Kepengurusan[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([tahunMulai, tahunSelesai])
 }
 
 model Divisi {
-  id            String              @id @default(cuid())
-  nama          String              @unique // Harus sama dengan teks kolom `divisi` pada Pengurus
-  slug          String              @unique // Contoh: "divisi-humas", di-generate otomatis dari `nama`
-  fotoUrl       String? // URL foto grup seluruh anggota divisi di bucket PENGURUS
-  deskripsi     String? // Opsional: keterangan singkat tugas divisi
-  urutan        Int                 @default(0) // Mengatur urutan kartu divisi di /profil
-  periodeDivisi DivisiPeriode[]
-  penugasan     PenugasanPengurus[]
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
+  id           String         @id @default(cuid())
+  nama         String         @unique
+  slug         String         @unique
+  urutan       Int            @default(0)
+  deskripsi    String?
+  fotoUrl      String?
+  kepengurusan Kepengurusan[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([urutan, nama])
 }
 
-model PeriodeKepengurusan {
-  id            String              @id @default(cuid())
-  nama          String
-  slug          String              @unique
-  mulaiPada     DateTime            @db.Date
-  selesaiPada   DateTime            @db.Date
-  isActive      Boolean             @default(false)
-  urutan        Int                 @default(0)
-  penugasan     PenugasanPengurus[]
-  periodeDivisi DivisiPeriode[]
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
-
-  @@index([isActive, urutan])
-  @@index([mulaiPada, selesaiPada])
-}
-
-model DivisiPeriode {
-  id        String              @id @default(cuid())
+model Kepengurusan {
+  id        String   @id @default(cuid())
+  anggotaId String
+  anggota   Anggota  @relation(fields: [anggotaId], references: [id], onDelete: Cascade)
   periodeId String
-  periode   PeriodeKepengurusan @relation(fields: [periodeId], references: [id], onDelete: Cascade)
-  divisiId  String
-  divisi    Divisi              @relation(fields: [divisiId], references: [id], onDelete: Restrict)
-  nama      String
-  slug      String
-  fotoUrl   String?
-  deskripsi String?
-  urutan    Int                 @default(0)
-  penugasan PenugasanPengurus[]
-  createdAt DateTime            @default(now())
-  updatedAt DateTime            @updatedAt
+  periode   Periode  @relation(fields: [periodeId], references: [id], onDelete: Cascade)
+  divisiId  String?
+  divisi    Divisi?  @relation(fields: [divisiId], references: [id], onDelete: Cascade)
+  jabatan   String
+  urutan    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@unique([periodeId, divisiId])
-  @@index([periodeId, urutan])
+  @@unique([anggotaId, periodeId, divisiId, jabatan])
+  @@index([periodeId, divisiId, urutan])
+  @@index([anggotaId])
   @@index([divisiId])
-}
-
-model PenugasanPengurus {
-  id              String              @id @default(cuid())
-  periodeId       String
-  periode         PeriodeKepengurusan @relation(fields: [periodeId], references: [id], onDelete: Cascade)
-  pengurusId      String
-  pengurus        Pengurus            @relation(fields: [pengurusId], references: [id], onDelete: Restrict)
-  nama            String
-  deskripsi       String?
-  divisiId        String?
-  divisi          Divisi?             @relation(fields: [divisiId], references: [id], onDelete: SetNull)
-  divisiPeriodeId String?
-  divisiPeriode   DivisiPeriode?      @relation(fields: [divisiPeriodeId], references: [id], onDelete: SetNull)
-  jabatan         String
-  divisiNama      String?
-  fotoUrl         String?
-  tingkat         Int                 @default(3)
-  urutan          Int                 @default(0)
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
-
-  @@index([periodeId, tingkat, urutan])
-  @@index([pengurusId])
-  @@index([divisiId])
-  @@index([divisiPeriodeId])
 }

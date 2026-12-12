@@ -13,7 +13,7 @@ export default async function PeriodePage() {
         title="Periode kepengurusan"
         description="Buat dan perbarui masa jabatan, tandai periode yang sedang berjalan, dan pantau arsip."
       />
-      <PengurusSectionNav active="Periode" />
+      <PengurusSectionNav active="Master Periode" />
       <PeriodManager periods={periods} />
     </section>
   );
