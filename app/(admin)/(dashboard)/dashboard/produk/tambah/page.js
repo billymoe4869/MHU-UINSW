@@ -1,5 +1,5 @@
 import ProductForm from "@/components/admin/form/ProductForm";
 
-export default function TambahBerita() {
+export default function TambahProduk() {
     return <ProductForm />
 }

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 
-const WHATSAPP_NUMBER = "+62 899-4535-553"; 
+const WHATSAPP_NUMBER = "+62 857 2675 6066"; 
 
 export default async function DetailProduk({ params }) {
   const { slug } = await params;

@@ -112,14 +112,8 @@ export default function Navbar({ children }) {
         <div className="flex h-full flex-col">
           <div className="flex min-h-[76px] items-center justify-between border-b border-[var(--brand-blue-line)] px-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-blue)]">
-                HMPS MHU
-              </p>
-              <h2
-                id="public-mobile-navigation-title"
-                className="mt-1 text-lg font-semibold text-[var(--brand-blue-deep)]"
-              >
-                Navigasi
+              <h2 className="text-lg font-semibold uppercase tracking-wide text-(--color-accent)">
+                MENU
               </h2>
             </div>
             <button

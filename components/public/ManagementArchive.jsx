@@ -101,8 +101,7 @@ export default function ManagementArchive({ periods, period, assignments }) {
     <div className="management-page">
       <header className="management-hero" data-enter>
         <div className="management-hero__copy">
-          <p className="management-eyebrow">Organisasi mahasiswa</p>
-          <h1>Kepengurusan HMPS MHU</h1>
+          <h1 className="font-semibold">Kepengurusan HMPS MHU</h1>
           <p>
             Susunan pengurus dan pembagian divisi pada periode masa jabatan.
           </p>
