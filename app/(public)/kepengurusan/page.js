@@ -7,7 +7,7 @@ import {
 
 export async function generateMetadata() {
   return {
-    title: "Kepengurusan | HMPS MHU UINSW",
+    title: "Kepengurusan",
     description: "Struktur pengurus aktif dan arsip kepengurusan HMPS Manajemen Haji dan Umrah.",
   };
 }

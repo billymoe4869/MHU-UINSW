@@ -11,7 +11,7 @@ export async function generateMetadata({ params }) {
   const period = await getPublicPeriodeBySlug(slug);
   if (!period) return { title: "Periode Tidak Ditemukan" };
   return {
-    title: `Kepengurusan ${period.nama} | HMPS MHU UINSW`,
+    title: `Kepengurusan ${period.nama}`,
     description: `Struktur kepengurusan periode ${period.nama}.`,
   };
 }

@@ -15,8 +15,38 @@ const body = Inter({
 })
 
 export const metadata = {
-  title: "HMPS-MHU-Website",
-  description: "website resmi HMPS-MHU-UINSW kediri",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://mhuuinsw.com",
+  ),
+  title: {
+    default: "HMPS MHU UINSW | Manajemen Haji dan Umrah",
+    template: "%s | HMPS MHU UINSW",
+  },
+  description:
+    "Situs resmi HMPS Manajemen Haji dan Umrah UIN Syekh Wasil Kediri. Temukan berita, kegiatan, pengumuman, dan informasi kepengurusan.",
+  applicationName: "HMPS MHU UINSW",
+  keywords: [
+    "HMPS MHU",
+    "Manajemen Haji dan Umrah",
+    "UIN Syekh Wasil Kediri",
+    "berita mahasiswa",
+    "kegiatan mahasiswa",
+    "kepengurusan HMPS",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "HMPS MHU UINSW",
+    title: "HMPS MHU UINSW | Manajemen Haji dan Umrah",
+    description:
+      "Situs resmi HMPS Manajemen Haji dan Umrah UIN Syekh Wasil Kediri. Temukan berita, kegiatan, pengumuman, dan informasi kepengurusan.",
+  },
+  twitter: {
+    card: "summary",
+    title: "HMPS MHU UINSW | Manajemen Haji dan Umrah",
+    description:
+      "Situs resmi HMPS Manajemen Haji dan Umrah UIN Syekh Wasil Kediri. Temukan berita, kegiatan, pengumuman, dan informasi kepengurusan.",
+  },
 };
 
 export default function RootLayout({ children }) {
