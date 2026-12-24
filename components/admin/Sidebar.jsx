@@ -14,6 +14,7 @@ import {
   MdMenu,
   MdOpenInNew,
   MdShoppingBag,
+  MdFactCheck
 } from "react-icons/md";
 import { useEffect, useState } from "react";
 import Logo from "../public/Logo";
@@ -39,6 +40,7 @@ export default function Sidebar() {
     { label: "Pengumuman", href: "/dashboard/pengumuman", icon: MdCampaign },
     { label: "Kegiatan", href: "/dashboard/kegiatan", icon: MdEvent },
     { label: "Produk", href: "/dashboard/produk", icon: MdShoppingBag },
+    {label: "Absensi", href: "/dashboard/absensi", icon: MdFactCheck},
     { label: "Situs publik", href: "/", icon: MdOpenInNew },
   ];
 

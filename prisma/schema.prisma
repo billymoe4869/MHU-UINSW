@@ -17,6 +17,13 @@ enum ContentStatus {
   PUBLISHED
 }
 
+enum StatusAbsensi {
+  HADIR
+  IZIN
+  SAKIT
+  ALPA
+}
+
 model User {
   id       String @id @default(cuid())
   name     String
@@ -28,6 +35,7 @@ model User {
   announcements Announcement[]
   events        Event[]
   products      Product[]
+  sesiAbsensi   SesiAbsensi[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -141,6 +149,7 @@ model Anggota {
   fotoUrl      String?
   deskripsi    String?
   kepengurusan Kepengurusan[]
+  logAbsensi   LogAbsensi[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
@@ -153,6 +162,7 @@ model Periode {
   tahunSelesai Int
   isAktif      Boolean        @default(false)
   kepengurusan Kepengurusan[]
+  sesiAbsensi  SesiAbsensi[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
@@ -190,4 +200,46 @@ model Kepengurusan {
   @@index([periodeId, divisiId, urutan])
   @@index([anggotaId])
   @@index([divisiId])
+}
+
+
+model SesiAbsensi {
+  id          String        @id @default(cuid())
+  judul       String        
+  tanggal     DateTime  
+  catatan     String?       @db.Text
+
+  periodeId   String
+  periode     Periode       @relation(fields: [periodeId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User          @relation(fields: [createdById], references: [id])
+
+  logs        LogAbsensi[]
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([periodeId, tanggal])
+  @@index([createdById])
+}
+
+model LogAbsensi {
+  id          String        @id  @default(cuid())
+
+  sesiId      String
+  sesi        SesiAbsensi   @relation(fields: [sesiId], references: [id], onDelete: Cascade)
+
+  anggotaId   String
+  anggota     Anggota       @relation(fields: [anggotaId], references: [id], onDelete: Cascade)
+
+  status      StatusAbsensi @default(ALPA)
+  keterangan  String?
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([sesiId, anggotaId])
+  @@index([sesiId, status])
+  @@index([anggotaId, status])
 }
